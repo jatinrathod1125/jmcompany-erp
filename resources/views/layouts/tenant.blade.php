@@ -40,7 +40,7 @@
 
                 <nav class="sidebar-scroll flex-1 overflow-y-auto px-3 pb-6 space-y-4">
                     @foreach(\App\Support\Modules::groups() as $group => $modules)
-                        <div x-data="{ open: {{ $loop->first ? 'true' : 'false' }} }">
+                        <div x-data="{ open: {{ $loop->iteration <= 3 ? 'true' : 'false' }} }">
                             <button @click="open = !open"
                                     class="w-full flex items-center justify-between px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-white">
                                 {{ $group }}
