@@ -1,6 +1,6 @@
 @extends('layouts.tenant')
 @section('title', 'AI Menu Import')
-@section('heading', '✨ AI Menu Import')
+@section('heading', 'AI Menu Import')
 @section('content')
 
 <div class="rounded-3xl text-white p-6 sm:p-8 mb-5"
