@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Single list of all 65 JM Company modules, grouped for the sidebar.
+ * 'route' set = module is built and clickable, null = coming soon badge.
+ * Phase 1 built modules 1-8 (Platform group).
+ */
+class Modules
+{
+    public static function groups(): array
+    {
+        return [
+            'Platform' => [
+                ['no' => 1,  'name' => 'Landing Page',    'route' => 'landing',            'tenant' => false],
+                ['no' => 2,  'name' => 'Login / Signup',  'route' => 'login',              'tenant' => false],
+                ['no' => 3,  'name' => 'My Workspace',    'route' => 'tenant.dashboard',   'tenant' => true],
+                ['no' => 4,  'name' => 'Setup Wizard',    'route' => 'tenant.setup',       'tenant' => true],
+                ['no' => 5,  'name' => 'Staff & Roles',   'route' => 'tenant.staff.index', 'tenant' => true],
+                ['no' => 6,  'name' => 'Subscription',    'route' => 'tenant.subscription','tenant' => true],
+                ['no' => 7,  'name' => 'Super Admin',     'route' => 'admin.dashboard',    'tenant' => false],
+                ['no' => 8,  'name' => 'Settings',        'route' => 'tenant.settings',    'tenant' => true],
+            ],
+            'Menu & Product' => [
+                ['no' => 9,  'name' => 'Categories',        'route' => null],
+                ['no' => 10, 'name' => 'Products / Menu',   'route' => null],
+                ['no' => 11, 'name' => 'Variants (Size)',   'route' => null],
+                ['no' => 12, 'name' => 'Add-ons',           'route' => null],
+                ['no' => 13, 'name' => 'Combos',            'route' => null],
+                ['no' => 14, 'name' => 'Recipes',           'route' => null],
+                ['no' => 15, 'name' => 'AI Menu Import',    'route' => null],
+                ['no' => 16, 'name' => 'QR Menu',           'route' => null],
+            ],
+            'POS & Orders' => [
+                ['no' => 17, 'name' => 'Billing Counter',   'route' => null],
+                ['no' => 18, 'name' => 'Tables',            'route' => null],
+                ['no' => 19, 'name' => 'KOT Tickets',       'route' => null],
+                ['no' => 20, 'name' => 'Kitchen Display',   'route' => null],
+                ['no' => 21, 'name' => 'Takeaway',          'route' => null],
+                ['no' => 22, 'name' => 'Delivery Orders',   'route' => null],
+                ['no' => 23, 'name' => 'Split Bill',        'route' => null],
+                ['no' => 24, 'name' => 'Discounts & Coupons','route' => null],
+                ['no' => 25, 'name' => 'Payments',          'route' => null],
+                ['no' => 26, 'name' => 'Day Close',         'route' => null],
+            ],
+            'Invoice' => [
+                ['no' => 27, 'name' => 'Invoices',          'route' => null],
+                ['no' => 28, 'name' => 'Invoice Designer',  'route' => null],
+                ['no' => 29, 'name' => 'GST Invoice PDF',   'route' => null],
+                ['no' => 30, 'name' => 'Thermal Receipt',   'route' => null],
+                ['no' => 31, 'name' => 'Refunds',           'route' => null],
+                ['no' => 32, 'name' => 'Due Payments',      'route' => null],
+            ],
+            'CRM' => [
+                ['no' => 33, 'name' => 'Customers',         'route' => null],
+                ['no' => 34, 'name' => 'Customer History',  'route' => null],
+                ['no' => 35, 'name' => 'Loyalty Points',    'route' => null],
+                ['no' => 36, 'name' => 'Feedback',          'route' => null],
+                ['no' => 37, 'name' => 'WhatsApp Messages', 'route' => null],
+                ['no' => 38, 'name' => 'Offer Campaigns',   'route' => null],
+                ['no' => 39, 'name' => 'Birthday Reminders','route' => null],
+                ['no' => 40, 'name' => 'Customer Groups',   'route' => null],
+            ],
+            'Inventory' => [
+                ['no' => 41, 'name' => 'Stock',             'route' => null],
+                ['no' => 42, 'name' => 'Low Stock Alerts',  'route' => null],
+                ['no' => 43, 'name' => 'Suppliers',         'route' => null],
+                ['no' => 44, 'name' => 'Purchase Orders',   'route' => null],
+                ['no' => 45, 'name' => 'Goods Received',    'route' => null],
+                ['no' => 46, 'name' => 'Wastage',           'route' => null],
+                ['no' => 47, 'name' => 'Stock Transfer',    'route' => null],
+                ['no' => 48, 'name' => 'Barcode',           'route' => null],
+            ],
+            'Staff' => [
+                ['no' => 49, 'name' => 'Staff List',        'route' => null],
+                ['no' => 50, 'name' => 'Attendance',        'route' => null],
+                ['no' => 51, 'name' => 'Shifts',            'route' => null],
+                ['no' => 52, 'name' => 'Payroll',           'route' => null],
+                ['no' => 53, 'name' => 'Salary Advance',    'route' => null],
+                ['no' => 54, 'name' => 'Performance',       'route' => null],
+            ],
+            'Reports' => [
+                ['no' => 55, 'name' => 'Sales Report',      'route' => null],
+                ['no' => 56, 'name' => 'Product Report',    'route' => null],
+                ['no' => 57, 'name' => 'GST Report',        'route' => null],
+                ['no' => 58, 'name' => 'Profit / Loss',     'route' => null],
+                ['no' => 59, 'name' => 'Staff Report',      'route' => null],
+                ['no' => 60, 'name' => 'Export Excel/PDF',  'route' => null],
+            ],
+            'Extra' => [
+                ['no' => 61, 'name' => 'Analytics',         'route' => null],
+                ['no' => 62, 'name' => 'Notifications',     'route' => null],
+                ['no' => 63, 'name' => 'Activity Log',      'route' => null],
+                ['no' => 64, 'name' => 'Backup / Export',   'route' => null],
+                ['no' => 65, 'name' => 'Public Storefront', 'route' => null],
+            ],
+        ];
+    }
+
+    public static function find(int $no): ?array
+    {
+        foreach (self::groups() as $group => $modules) {
+            foreach ($modules as $module) {
+                if ($module['no'] === $no) {
+                    return $module + ['group' => $group];
+                }
+            }
+        }
+
+        return null;
+    }
+}
