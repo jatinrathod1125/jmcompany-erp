@@ -168,5 +168,7 @@ class DatabaseSeeder extends Seeder
         (new Phase3Seeder)->run();
         // phase 4: inventory, suppliers, attendance, payroll
         (new Phase4Seeder)->run();
+        // phase 5: 30-day order history for reports/analytics
+        (new Phase5Seeder)->run();
     }
 }
