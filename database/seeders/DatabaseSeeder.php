@@ -85,5 +85,81 @@ class DatabaseSeeder extends Seeder
             SampleData::seedFor($cafe);
             $cafe->logActivity('setup', 'Demo cafe workspace created');
         }
+
+        // ---- more demo tenants so super admin panel looks alive ----
+        // staggered signup dates make the growth chart and recent
+        // signups list look real; everything is firstOrCreate so
+        // re-running the seeder never duplicates a tenant.
+        $demoTenants = [
+            ['slug' => 'glow-salon', 'name' => 'Glow Salon & Spa', 'business_type' => 'salon',
+             'plan' => 'growth', 'city' => 'Ahmedabad', 'phone' => '9812345670',
+             'owner' => 'Sneha Patel', 'email' => 'salon@jmcompany.in', 'days_ago' => 2,
+             'theme_color' => '#db2777', 'status' => 'active',
+             'staff' => [['name' => 'Kiran Stylist', 'email' => 'stylist@glowsalon.in', 'role' => 'manager']]],
+            ['slug' => 'spice-route', 'name' => 'Spice Route Restaurant', 'business_type' => 'restaurant',
+             'plan' => 'pro', 'city' => 'Surat', 'phone' => '9825012345',
+             'owner' => 'Amit Shah', 'email' => 'restaurant@jmcompany.in', 'days_ago' => 5,
+             'theme_color' => '#ea580c', 'status' => 'active',
+             'staff' => [
+                 ['name' => 'Vikram Manager', 'email' => 'manager@spiceroute.in', 'role' => 'manager'],
+                 ['name' => 'Neha Cashier', 'email' => 'cashier@spiceroute.in', 'role' => 'cashier'],
+                 ['name' => 'Ramesh Kitchen', 'email' => 'kitchen@spiceroute.in', 'role' => 'kitchen'],
+             ]],
+            ['slug' => 'care-pharmacy', 'name' => 'Care Pharmacy', 'business_type' => 'pharmacy',
+             'plan' => 'pro', 'city' => 'Vadodara', 'phone' => '9909011223',
+             'owner' => 'Dr. Meera Desai', 'email' => 'pharmacy@jmcompany.in', 'days_ago' => 9,
+             'theme_color' => '#059669', 'status' => 'active',
+             'staff' => [['name' => 'Hardik Pharmacist', 'email' => 'staff@carepharmacy.in', 'role' => 'cashier']]],
+            ['slug' => 'fresh-kirana', 'name' => 'Fresh Kirana Store', 'business_type' => 'kirana',
+             'plan' => 'free', 'city' => 'Morbi', 'phone' => '9427315937',
+             'owner' => 'Ramesh Gupta', 'email' => 'kirana@jmcompany.in', 'days_ago' => 12,
+             'theme_color' => '#16a34a', 'status' => 'suspended',
+             'staff' => []],
+        ];
+
+        foreach ($demoTenants as $demo) {
+            $tenant = Tenant::firstOrCreate(['slug' => $demo['slug']], [
+                'plan_id' => $plans[$demo['plan']]->id,
+                'name' => $demo['name'],
+                'business_type' => $demo['business_type'],
+                'email' => $demo['email'],
+                'phone' => $demo['phone'],
+                'city' => $demo['city'],
+                'theme_color' => $demo['theme_color'],
+                'status' => $demo['status'],
+                'setup_completed_at' => now()->subDays($demo['days_ago']),
+            ]);
+
+            // backdate only on first creation, so growth chart has a slope
+            if ($tenant->wasRecentlyCreated) {
+                $tenant->forceFill([
+                    'created_at' => now()->subDays($demo['days_ago']),
+                    'updated_at' => now()->subDays($demo['days_ago']),
+                ])->saveQuietly();
+            }
+
+            User::firstOrCreate(
+                ['email' => $demo['email']],
+                ['tenant_id' => $tenant->id, 'name' => $demo['owner'],
+                 'password' => 'password', 'role' => 'owner']
+            );
+
+            foreach ($demo['staff'] as $staff) {
+                User::firstOrCreate(['email' => $staff['email']],
+                    $staff + ['tenant_id' => $tenant->id, 'password' => 'password']);
+            }
+
+            if ($tenant->activityLogs()->count() === 0) {
+                SampleData::seedFor($tenant);
+                $tenant->logActivity('setup', "{$demo['name']} workspace created");
+                if ($demo['plan'] !== 'free') {
+                    $tenant->logActivity('subscription',
+                        'Subscribed to ' . $plans[$demo['plan']]->name . ' plan');
+                }
+                if ($demo['status'] === 'suspended') {
+                    $tenant->logActivity('admin', 'Tenant marked suspended by super admin');
+                }
+            }
+        }
     }
 }
