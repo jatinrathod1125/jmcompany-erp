@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Single list of all 65 JM Company modules, grouped for the sidebar.
  * 'route' set = module is built and clickable, null = coming soon badge.
- * Phase 1 built 1-8, Phase 2 built 9-24 (Menu & POS).
+ * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40 (Invoice & CRM).
  */
 class Modules
 {
@@ -41,26 +41,26 @@ class Modules
                 ['no' => 22, 'name' => 'Delivery Orders',   'route' => 'tenant.orders', 'tenant' => true],
                 ['no' => 23, 'name' => 'Split Bill',        'route' => 'tenant.orders', 'tenant' => true],
                 ['no' => 24, 'name' => 'Discounts & Coupons','route' => 'tenant.coupons.index', 'tenant' => true],
-                ['no' => 25, 'name' => 'Payments',          'route' => null],
-                ['no' => 26, 'name' => 'Day Close',         'route' => null],
+                ['no' => 25, 'name' => 'Payments',          'route' => 'tenant.payments.index', 'tenant' => true],
+                ['no' => 26, 'name' => 'Day Close',         'route' => 'tenant.day-close', 'tenant' => true],
             ],
             'Invoice' => [
-                ['no' => 27, 'name' => 'Invoices',          'route' => null],
-                ['no' => 28, 'name' => 'Invoice Designer',  'route' => null],
-                ['no' => 29, 'name' => 'GST Invoice PDF',   'route' => null],
-                ['no' => 30, 'name' => 'Thermal Receipt',   'route' => null],
-                ['no' => 31, 'name' => 'Refunds',           'route' => null],
-                ['no' => 32, 'name' => 'Due Payments',      'route' => null],
+                ['no' => 27, 'name' => 'Invoices',          'route' => 'tenant.invoices.index', 'tenant' => true],
+                ['no' => 28, 'name' => 'Invoice Designer',  'route' => 'tenant.invoice-designer', 'tenant' => true],
+                ['no' => 29, 'name' => 'GST Invoice PDF',   'route' => 'tenant.invoices.index', 'tenant' => true],
+                ['no' => 30, 'name' => 'Thermal Receipt',   'route' => 'tenant.invoices.index', 'tenant' => true],
+                ['no' => 31, 'name' => 'Refunds',           'route' => 'tenant.credit-notes', 'tenant' => true],
+                ['no' => 32, 'name' => 'Due Payments',      'route' => 'tenant.dues', 'tenant' => true],
             ],
             'CRM' => [
-                ['no' => 33, 'name' => 'Customers',         'route' => null],
-                ['no' => 34, 'name' => 'Customer History',  'route' => null],
-                ['no' => 35, 'name' => 'Loyalty Points',    'route' => null],
-                ['no' => 36, 'name' => 'Feedback',          'route' => null],
-                ['no' => 37, 'name' => 'WhatsApp Messages', 'route' => null],
-                ['no' => 38, 'name' => 'Offer Campaigns',   'route' => null],
-                ['no' => 39, 'name' => 'Birthday Reminders','route' => null],
-                ['no' => 40, 'name' => 'Customer Groups',   'route' => null],
+                ['no' => 33, 'name' => 'Customers',         'route' => 'tenant.customers.index', 'tenant' => true],
+                ['no' => 34, 'name' => 'Customer History',  'route' => 'tenant.customers.index', 'tenant' => true],
+                ['no' => 35, 'name' => 'Loyalty Points',    'route' => 'tenant.loyalty', 'tenant' => true],
+                ['no' => 36, 'name' => 'Feedback',          'route' => 'tenant.feedback', 'tenant' => true],
+                ['no' => 37, 'name' => 'WhatsApp Messages', 'route' => 'tenant.whatsapp', 'tenant' => true],
+                ['no' => 38, 'name' => 'Offer Campaigns',   'route' => 'tenant.campaigns', 'tenant' => true],
+                ['no' => 39, 'name' => 'Birthday Reminders','route' => 'tenant.birthdays', 'tenant' => true],
+                ['no' => 40, 'name' => 'Customer Groups',   'route' => 'tenant.customer-groups', 'tenant' => true],
             ],
             'Inventory' => [
                 ['no' => 41, 'name' => 'Stock',             'route' => null],
