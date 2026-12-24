@@ -22,6 +22,10 @@ built phase by phase.**
 ![Dashboard](screenshots/02-dashboard.png)
 ![Setup Wizard](screenshots/03-wizard.png)
 ![Super Admin](screenshots/04-admin.png)
+![Products](screenshots/05-products.png)
+![AI Menu Import](screenshots/06-ai-import.png)
+![POS Billing](screenshots/07-pos.png)
+![Kitchen Display](screenshots/08-kitchen.png)
 
 ## Tech stack
 
@@ -55,12 +59,17 @@ built phase by phase.**
 - [x] 4 Setup wizard (sample data per business type) · [x] 5 Staff & roles
 - [x] 6 Subscription plans · [x] 7 Super admin · [x] 8 Settings
 
-### Phase 2 — Menu & POS
-- [ ] 9 Categories · [ ] 10 Products/Menu · [ ] 11 Variants · [ ] 12 Add-ons
-- [ ] 13 Combos · [ ] 14 Recipes · [ ] 15 AI Menu Import (photo/PDF) · [ ] 16 QR Menu
-- [ ] 17 Billing Counter · [ ] 18 Tables · [ ] 19 KOT · [ ] 20 Kitchen Display
-- [ ] 21 Takeaway · [ ] 22 Delivery · [ ] 23 Split Bill · [ ] 24 Discounts
-- [ ] 25 Payments · [ ] 26 Day Close
+### Phase 2 — Menu & POS ✅ live
+- [x] 9 Categories · [x] 10 Products/Menu (photo, veg mark, tax, stock) · [x] 11 Variants
+- [x] 12 Add-ons · [x] 13 Combos · [x] 14 Recipes & margin costing
+- [x] 15 AI Menu Import — photo/PDF/text → review grid → import
+      (Gemini vision when `GEMINI_API_KEY` set, smart text parser otherwise,
+      sample menu button so demo works without a key)
+- [x] 16 QR Menu — public `/{slug}/menu` page + printable QR
+- [x] 17 Billing Counter (search, category, cart, add-ons, hold bill)
+- [x] 18 Tables · [x] 19 KOT print slip · [x] 20 Kitchen Display board
+- [x] 21 Takeaway · [x] 22 Delivery · [x] 23 Split Bill · [x] 24 Coupons
+- [ ] 25 Payments · [ ] 26 Day Close (payment recorded inside POS already)
 
 ### Phase 3 — Invoice & CRM
 - [ ] 27 Invoices · [ ] 28 Invoice Designer · [ ] 29 GST PDF · [ ] 30 Thermal Receipt
@@ -86,3 +95,5 @@ built phase by phase.**
 - Plan limits enforced in controllers (users, products)
 - Idempotent seeder so the demo resets cleanly on every cold start
 - Feature tests: tenant isolation, role blocking, admin suspend, plan upgrade
+- POS totals/coupon/tax always recalculated on server, never trusted from JS
+- AI import has a review grid: nothing saves until owner confirms
