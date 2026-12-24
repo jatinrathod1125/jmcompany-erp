@@ -56,10 +56,10 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && touch database/database.sqlite \
     && chmod -R 777 storage bootstrap/cache database
 
-ENV PORT=80
+ENV PORT=80 TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata
 EXPOSE 80
 
 # SQLite in the container (data resets on cold start, seeder is
 # idempotent so demo tenants come back automatically).
 # APP_KEY auto-generated if Vercel env does not provide one.
-CMD ["sh", "-c", "export APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} DB_CONNECTION=sqlite SESSION_DRIVER=cookie CACHE_STORE=array QUEUE_CONNECTION=sync LOG_CHANNEL=stderr && touch database/database.sqlite && php artisan migrate --force && php artisan db:seed --force && PHP_CLI_SERVER_WORKERS=4 php -S 0.0.0.0:${PORT:-80} -t public"]
+CMD ["sh", "-c", "export TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} DB_CONNECTION=sqlite SESSION_DRIVER=cookie CACHE_STORE=array QUEUE_CONNECTION=sync LOG_CHANNEL=stderr && touch database/database.sqlite && php artisan migrate --force && php artisan db:seed --force && PHP_CLI_SERVER_WORKERS=4 php -S 0.0.0.0:${PORT:-80} -t public"]
