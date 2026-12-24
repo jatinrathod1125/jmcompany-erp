@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
+use App\Models\Plan;
 use App\Models\Tenant;
 use App\Models\User;
 
@@ -10,13 +12,35 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
+        $tenants = Tenant::with(['plan', 'owner'])->withCount('users')->latest()->get();
+        $plans = Plan::withCount('tenants')->orderBy('price')->get();
+
+        // tenant growth for the chart: cumulative signups, last 14 days
+        $growthLabels = [];
+        $growthData = [];
+        for ($i = 13; $i >= 0; $i--) {
+            $day = now()->subDays($i);
+            $growthLabels[] = $day->format('d M');
+            $growthData[] = Tenant::whereDate('created_at', '<=', $day->toDateString())->count();
+        }
+
         return view('admin.dashboard', [
-            'tenants' => Tenant::with('plan')->withCount('users')->latest()->get(),
-            'totalTenants' => Tenant::count(),
-            'activeTenants' => Tenant::where('status', 'active')->count(),
+            'tenants' => $tenants,
+            'plans' => $plans,
+            'totalTenants' => $tenants->count(),
+            'activeTenants' => $tenants->where('status', 'active')->count(),
+            'suspendedTenants' => $tenants->where('status', 'suspended')->count(),
             'totalUsers' => User::where('is_super_admin', false)->count(),
-            'monthlyRevenue' => Tenant::join('plans', 'plans.id', '=', 'tenants.plan_id')
-                ->where('tenants.status', 'active')->sum('plans.price'),
+            'newThisWeek' => Tenant::where('created_at', '>=', now()->subDays(7))->count(),
+            'monthlyRevenue' => $tenants->where('status', 'active')
+                ->sum(fn ($tenant) => $tenant->plan?->price ?? 0),
+            'growthLabels' => $growthLabels,
+            'growthData' => $growthData,
+            'planLabels' => $plans->pluck('name'),
+            'planData' => $plans->pluck('tenants_count'),
+            'recentSignups' => $tenants->take(5),
+            'recentActivities' => ActivityLog::with(['tenant', 'user'])
+                ->latest()->take(10)->get(),
         ]);
     }
 
