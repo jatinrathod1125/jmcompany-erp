@@ -14,7 +14,7 @@ class Order extends Model
     public function items() { return $this->hasMany(OrderItem::class); }
     public function table() { return $this->belongsTo(DiningTable::class, 'dining_table_id'); }
     public function customer() { return $this->belongsTo(Customer::class); }
-    public function cashier() { return $this->belongsTo(User::class, 'user_id'); }
+    public function payments(){return $this->hasMany(Payment::class);} public function invoice(){return $this->hasOne(Invoice::class);} public function dueAmount():float{return max(0,$this->total-($this->paid_amount??0));} public function cashier() { return $this->belongsTo(User::class, 'user_id'); }
 
     public function scopeToday($q) { return $q->whereDate('created_at', today()); }
     public function scopePaid($q) { return $q->whereIn('status', ['served', 'completed', 'ready', 'preparing', 'pending']); }

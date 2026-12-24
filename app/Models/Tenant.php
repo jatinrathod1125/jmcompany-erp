@@ -52,6 +52,25 @@ class Tenant extends Model
     public function coupons() { return $this->hasMany(Coupon::class); }
     public function customers() { return $this->hasMany(Customer::class); }
     public function orders() { return $this->hasMany(Order::class); }
+    // phase 3 relations
+    public function payments() { return $this->hasMany(Payment::class); }
+    public function invoices() { return $this->hasMany(Invoice::class); }
+    public function creditNotes() { return $this->hasMany(CreditNote::class); }
+    public function dayCloses() { return $this->hasMany(DayClose::class); }
+    public function feedbacks() { return $this->hasMany(Feedback::class); }
+    public function campaigns() { return $this->hasMany(Campaign::class); }
+    // invoice design with sensible defaults (module 28)
+    public function invoiceDesign(): array {
+        $d = $this->settings['invoice'] ?? [];
+        return [
+            'template' => $d['template'] ?? $d['invoice_template'] ?? 'modern',
+            'color' => $d['color'] ?? '#4f46e5',
+            'show_logo' => $d['show_logo'] ?? true,
+            'footer' => $d['footer'] ?? $d['invoice_footer'] ?? 'Thank you! Visit again 🙏',
+            'show_gst' => $d['show_gst'] ?? true,
+            'show_phone' => $d['show_phone'] ?? true,
+        ];
+    }
 
     public function getRouteKeyName()
     {
