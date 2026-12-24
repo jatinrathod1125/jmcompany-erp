@@ -13,6 +13,7 @@ built phase by phase.**
 |---|---|---|
 | Demo bakery owner | `demo@jmcompany.in` | `password` |
 | Demo cafe owner | `cafe@jmcompany.in` | `password` |
+| Demo salon / restaurant / pharmacy / kirana | `salon@` / `restaurant@` / `pharmacy@` / `kirana@jmcompany.in` | `password` |
 | Super admin | `admin@jmcompany.in` | `password` |
 
 ## Screenshots
@@ -20,6 +21,7 @@ built phase by phase.**
 ![Landing](screenshots/01-landing.png)
 ![Dashboard](screenshots/02-dashboard.png)
 ![Setup Wizard](screenshots/03-wizard.png)
+![Super Admin](screenshots/04-admin.png)
 
 ## Tech stack
 
