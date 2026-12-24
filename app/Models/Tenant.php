@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Tenant extends Model
+{
+    protected $fillable = [
+        'plan_id', 'name', 'slug', 'business_type', 'email', 'phone',
+        'address', 'city', 'gst_number', 'logo', 'theme_color',
+        'tax_percent', 'status', 'settings', 'setup_completed_at', 'trial_ends_at',
+    ];
+
+    protected $casts = [
+        'settings' => 'array',
+        'setup_completed_at' => 'datetime',
+        'trial_ends_at' => 'datetime',
+    ];
+
+    public function plan()
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function owner()
+    {
+        return $this->hasOne(User::class)->where('role', 'owner');
+    }
+
+    public function activityLogs()
+    {
+        return $this->hasMany(ActivityLog::class)->latest();
+    }
+
+    public function salesSummaries()
+    {
+        return $this->hasMany(SalesSummary::class);
+    }
+
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === 'suspended';
+    }
+
+    // small helper so every module can log "what happened" in one line
+    public function logActivity(string $action, ?string $description = null): void
+    {
+        $this->activityLogs()->create([
+            'user_id' => auth()->id(),
+            'action' => $action,
+            'description' => $description,
+        ]);
+    }
+}
