@@ -166,5 +166,7 @@ class DatabaseSeeder extends Seeder
         (new Phase2Seeder)->run();
         // phase 3: customers, invoices, payments, dues, feedback
         (new Phase3Seeder)->run();
+        // phase 4: inventory, suppliers, attendance, payroll
+        (new Phase4Seeder)->run();
     }
 }
