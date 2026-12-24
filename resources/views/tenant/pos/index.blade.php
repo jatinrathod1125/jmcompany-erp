@@ -168,20 +168,25 @@
 @endsection
 
 @push('scripts')
+@php
+    $posProducts = $products->map(fn($p) => [
+        'id' => $p->id, 'name' => $p->name, 'price' => (float) $p->price,
+        'category' => $p->category?->name ?? '', 'food_type' => $p->food_type,
+        'tax_percent' => (float) $p->tax_percent,
+        'variants' => $p->variants->map(fn($v) => ['name' => $v->name, 'price' => (float) $v->price])->values(),
+    ])->values();
+    $posAddons = $addons->map(fn($a) => ['id' => $a->id, 'name' => $a->name, 'price' => (float) $a->price])->values();
+    $posCoupons = $coupons->map(fn($c) => [
+        'code' => $c->code, 'type' => $c->type, 'value' => (float) $c->value,
+        'min_order' => (float) $c->min_order, 'max_discount' => $c->max_discount ? (float) $c->max_discount : null,
+    ])->values();
+@endphp
 <script>
     function pos() {
         return {
-            products: @json($products->map(fn($p) => [
-                'id' => $p->id, 'name' => $p->name, 'price' => (float) $p->price,
-                'category' => $p->category?->name ?? '', 'food_type' => $p->food_type,
-                'tax_percent' => (float) $p->tax_percent,
-                'variants' => $p->variants->map(fn($v) => ['name' => $v->name, 'price' => (float) $v->price])->values(),
-            ])->values()),
-            addons: @json($addons->map(fn($a) => ['id' => $a->id, 'name' => $a->name, 'price' => (float) $a->price])->values()),
-            coupons: @json($coupons->map(fn($c) => [
-                'code' => $c->code, 'type' => $c->type, 'value' => (float) $c->value,
-                'min_order' => (float) $c->min_order, 'max_discount' => $c->max_discount ? (float) $c->max_discount : null,
-            ])->values()),
+            products: @json($posProducts),
+            addons: @json($posAddons),
+            coupons: @json($posCoupons),
             search: '', category: '', cart: [], busy: false,
             type: 'dine_in', tableId: '', customerName: '', customerPhone: '', address: '',
             couponCode: '', couponMsg: '', couponOk: false, appliedCoupon: null,
