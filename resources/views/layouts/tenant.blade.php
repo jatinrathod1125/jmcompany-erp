@@ -40,7 +40,7 @@
 
                 <nav class="sidebar-scroll flex-1 overflow-y-auto px-3 pb-6 space-y-4">
                     @foreach(\App\Support\Modules::groups() as $group => $modules)
-                        <div x-data="{ open: {{ $loop->iteration <= 7 ? 'true' : 'false' }} }">
+                        <div x-data="{ open: {{ $loop->iteration <= 9 ? 'true' : 'false' }} }">
                             <button @click="open = !open"
                                     class="w-full flex items-center justify-between px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-slate-400 hover:text-white">
                                 {{ $group }}
@@ -93,6 +93,12 @@
                         <span class="hidden sm:inline-flex text-xs font-bold uppercase tracking-wide bg-indigo-50 text-indigo-600 rounded-full px-3 py-1">
                             {{ auth()->user()->role }}
                         </span>
+                        <a href="{{ route('tenant.notifications', $tenant) }}" class="relative text-xl" title="Notifications">🔔
+                            @php $unreadCount = $tenant->appNotifications()->whereNull('read_at')->count(); @endphp
+                            @if($unreadCount)
+                                <span class="absolute -top-1.5 -right-2 bg-rose-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5">{{ $unreadCount }}</span>
+                            @endif
+                        </a>
                         <span class="hidden md:block text-sm font-semibold">{{ auth()->user()->name }}</span>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
