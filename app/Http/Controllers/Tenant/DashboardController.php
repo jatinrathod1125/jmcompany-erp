@@ -29,6 +29,9 @@ class DashboardController extends Controller
             'kitchenPending' => $tenant->orders()->whereIn('status', ['pending', 'preparing'])->count(),
             'weekSales' => $week->sum('amount'),
             'staffCount' => $tenant->users()->count(),
+            'lowStockCount' => $tenant->products()->whereNotNull('stock_qty')->get()
+                ->filter(fn ($p) => $p->stock_qty <= $p->low_stock_alert)->count(),
+            'presentToday' => $tenant->attendances()->whereDate('date', today())->where('status','present')->count(),
             'sampleProducts' => $tenant->settings['sample_products'] ?? [],
             'activities' => $tenant->activityLogs()->with('user')->take(6)->get(),
             'chartLabels' => $week->map(fn ($row) => $row->date->format('D d M')),
