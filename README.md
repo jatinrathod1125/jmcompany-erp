@@ -33,6 +33,9 @@ built phase by phase.**
 ![Inventory Stock](screenshots/13-inventory.png)
 ![Purchase Orders](screenshots/14-purchase.png)
 ![Staff Payroll](screenshots/15-payroll.png)
+![Sales Report](screenshots/16-reports.png)
+![Analytics](screenshots/17-analytics.png)
+![Public Storefront](screenshots/18-storefront.png)
 
 ## Tech stack
 
@@ -95,10 +98,17 @@ built phase by phase.**
 - [x] 49 Staff List (salary/shift) · [x] 50 Attendance · [x] 51 Shifts
 - [x] 52 Payroll (attendance − advance + bonus) · [x] 53 Salary Advance · [x] 54 Performance
 
-### Phase 5 — Reports & Extra
-- [ ] 55 Sales Report · [ ] 56 Product Report · [ ] 57 GST Report · [ ] 58 Profit/Loss
-- [ ] 59 Staff Report · [ ] 60 Export · [ ] 61 Analytics · [ ] 62 Notifications
-- [ ] 63 Activity Log · [ ] 64 Backup · [ ] 65 Public Storefront
+### Phase 5 — Reports & Extra ✅ 65/65 COMPLETE 🎉
+- [x] 55 Sales Report (date range, daily chart, type/payment split)
+- [x] 56 Product Report (top 5, slow movers, never sold, est. profit)
+- [x] 57 GST Report (CGST/SGST split, rate-wise breakup)
+- [x] 58 Profit/Loss (revenue − COGS − payroll − wastage − refunds, margin %)
+- [x] 59 Staff Report (orders, sales, avg bill, present days)
+- [x] 60 Export (CSV for Excel/Sheets + print-ready PDF summary)
+- [x] 61 Analytics (30-day trend, category/payment/type/peak-hour charts, growth %)
+- [x] 62 Notifications (auto-generated: low stock, dues, birthdays, feedback)
+- [x] 63 Activity Log (search + action filter) · [x] 64 Backup (full JSON + CSV)
+- [x] 65 Public Storefront `/{slug}/store` (cart → WhatsApp order, share QR)
 
 ## Interview talking points
 
@@ -111,3 +121,6 @@ built phase by phase.**
 - AI import has a review grid: nothing saves until owner confirms
 - Every stock change writes a movement row: purchase, wastage, transfer, adjust
 - Payroll is derived, not typed: salary × present days − advances + bonus
+- Notifications are generated from live conditions, only read-state is stored
+- Reports group in PHP collections so sqlite (demo) and mysql behave the same
+- Storefront needs no payment gateway: cart deep-links into WhatsApp
