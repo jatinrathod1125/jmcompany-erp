@@ -70,6 +70,8 @@ class Tenant extends Model
     public function shiftAssignments() { return $this->hasMany(ShiftAssignment::class); }
     public function salaryAdvances() { return $this->hasMany(SalaryAdvance::class); }
     public function payrolls() { return $this->hasMany(Payroll::class); }
+    // phase 5 relations
+    public function appNotifications() { return $this->hasMany(AppNotification::class); }
     // invoice design with sensible defaults (module 28)
     public function invoiceDesign(): array {
         $d = $this->settings['invoice'] ?? [];
