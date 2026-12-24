@@ -4,10 +4,10 @@
 @section('content')
 
 <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
- <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Products</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{{{ $products->count() }}}}</p><p class="text-xs text-slate-500 mt-1">tracked items</p></div>
- <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Stock Value</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">₹{{{{ number_format($stockValue) }}}}</p><p class="text-xs text-slate-500 mt-1">at cost price</p></div>
- <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Low Stock</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{{{ $lowCount }}}}</p><p class="text-xs text-slate-500 mt-1">need reorder ⚠️</p></div>
- <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Total Units</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{{{ number_format($products->sum('stock_qty')) }}}}</p><p class="text-xs text-slate-500 mt-1">in godown</p></div>
+ <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Products</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{ $products->count() }}</p><p class="text-xs text-slate-500 mt-1">tracked items</p></div>
+ <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Stock Value</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">₹{{ number_format($stockValue) }}</p><p class="text-xs text-slate-500 mt-1">at cost price</p></div>
+ <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Low Stock</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{ $lowCount }}</p><p class="text-xs text-slate-500 mt-1">need reorder ⚠️</p></div>
+ <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-400">Total Units</p><p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{ number_format($products->sum('stock_qty')) }}</p><p class="text-xs text-slate-500 mt-1">in godown</p></div>
 </div>
 <div class="card p-5 sm:p-6 mt-5">
  <div class="flex flex-wrap gap-3 items-center">
