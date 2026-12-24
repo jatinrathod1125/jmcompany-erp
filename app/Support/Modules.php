@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Single list of all 65 JM Company modules, grouped for the sidebar.
  * 'route' set = module is built and clickable, null = coming soon badge.
- * Phase 1 built modules 1-8 (Platform group).
+ * Phase 1 built 1-8, Phase 2 built 9-24 (Menu & POS).
  */
 class Modules
 {
@@ -23,24 +23,24 @@ class Modules
                 ['no' => 8,  'name' => 'Settings',        'route' => 'tenant.settings',    'tenant' => true],
             ],
             'Menu & Product' => [
-                ['no' => 9,  'name' => 'Categories',        'route' => null],
-                ['no' => 10, 'name' => 'Products / Menu',   'route' => null],
-                ['no' => 11, 'name' => 'Variants (Size)',   'route' => null],
-                ['no' => 12, 'name' => 'Add-ons',           'route' => null],
-                ['no' => 13, 'name' => 'Combos',            'route' => null],
-                ['no' => 14, 'name' => 'Recipes',           'route' => null],
-                ['no' => 15, 'name' => 'AI Menu Import',    'route' => null],
-                ['no' => 16, 'name' => 'QR Menu',           'route' => null],
+                ['no' => 9,  'name' => 'Categories',        'route' => 'tenant.categories.index', 'tenant' => true],
+                ['no' => 10, 'name' => 'Products / Menu',   'route' => 'tenant.products.index', 'tenant' => true],
+                ['no' => 11, 'name' => 'Variants (Size)',   'route' => 'tenant.variants.index', 'tenant' => true],
+                ['no' => 12, 'name' => 'Add-ons',           'route' => 'tenant.addons.index', 'tenant' => true],
+                ['no' => 13, 'name' => 'Combos',            'route' => 'tenant.combos.index', 'tenant' => true],
+                ['no' => 14, 'name' => 'Recipes',           'route' => 'tenant.recipes.index', 'tenant' => true],
+                ['no' => 15, 'name' => 'AI Menu Import',    'route' => 'tenant.menu-import', 'tenant' => true],
+                ['no' => 16, 'name' => 'QR Menu',           'route' => 'tenant.qr-menu', 'tenant' => true],
             ],
             'POS & Orders' => [
-                ['no' => 17, 'name' => 'Billing Counter',   'route' => null],
-                ['no' => 18, 'name' => 'Tables',            'route' => null],
-                ['no' => 19, 'name' => 'KOT Tickets',       'route' => null],
-                ['no' => 20, 'name' => 'Kitchen Display',   'route' => null],
-                ['no' => 21, 'name' => 'Takeaway',          'route' => null],
-                ['no' => 22, 'name' => 'Delivery Orders',   'route' => null],
-                ['no' => 23, 'name' => 'Split Bill',        'route' => null],
-                ['no' => 24, 'name' => 'Discounts & Coupons','route' => null],
+                ['no' => 17, 'name' => 'Billing Counter',   'route' => 'tenant.pos', 'tenant' => true],
+                ['no' => 18, 'name' => 'Tables',            'route' => 'tenant.tables.index', 'tenant' => true],
+                ['no' => 19, 'name' => 'KOT Tickets',       'route' => 'tenant.kots', 'tenant' => true],
+                ['no' => 20, 'name' => 'Kitchen Display',   'route' => 'tenant.kitchen', 'tenant' => true],
+                ['no' => 21, 'name' => 'Takeaway',          'route' => 'tenant.orders', 'tenant' => true],
+                ['no' => 22, 'name' => 'Delivery Orders',   'route' => 'tenant.orders', 'tenant' => true],
+                ['no' => 23, 'name' => 'Split Bill',        'route' => 'tenant.orders', 'tenant' => true],
+                ['no' => 24, 'name' => 'Discounts & Coupons','route' => 'tenant.coupons.index', 'tenant' => true],
                 ['no' => 25, 'name' => 'Payments',          'route' => null],
                 ['no' => 26, 'name' => 'Day Close',         'route' => null],
             ],
