@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Single list of all 65 JM Company modules, grouped for the sidebar.
  * 'route' set = module is built and clickable, null = coming soon badge.
- * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40 (Invoice & CRM).
+ * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40, Phase 4 built 41-54 (Inventory & Staff).
  */
 class Modules
 {
@@ -63,22 +63,22 @@ class Modules
                 ['no' => 40, 'name' => 'Customer Groups',   'route' => 'tenant.customer-groups', 'tenant' => true],
             ],
             'Inventory' => [
-                ['no' => 41, 'name' => 'Stock',             'route' => null],
-                ['no' => 42, 'name' => 'Low Stock Alerts',  'route' => null],
-                ['no' => 43, 'name' => 'Suppliers',         'route' => null],
-                ['no' => 44, 'name' => 'Purchase Orders',   'route' => null],
-                ['no' => 45, 'name' => 'Goods Received',    'route' => null],
-                ['no' => 46, 'name' => 'Wastage',           'route' => null],
-                ['no' => 47, 'name' => 'Stock Transfer',    'route' => null],
-                ['no' => 48, 'name' => 'Barcode',           'route' => null],
+                ['no' => 41, 'name' => 'Stock',             'route' => 'tenant.stock.index', 'tenant' => true],
+                ['no' => 42, 'name' => 'Low Stock Alerts',  'route' => 'tenant.low-stock', 'tenant' => true],
+                ['no' => 43, 'name' => 'Suppliers',         'route' => 'tenant.suppliers.index', 'tenant' => true],
+                ['no' => 44, 'name' => 'Purchase Orders',   'route' => 'tenant.purchases.index', 'tenant' => true],
+                ['no' => 45, 'name' => 'Goods Received',    'route' => 'tenant.purchases.index', 'tenant' => true],
+                ['no' => 46, 'name' => 'Wastage',           'route' => 'tenant.wastage', 'tenant' => true],
+                ['no' => 47, 'name' => 'Stock Transfer',    'route' => 'tenant.transfers', 'tenant' => true],
+                ['no' => 48, 'name' => 'Barcode',           'route' => 'tenant.barcode', 'tenant' => true],
             ],
             'Staff' => [
-                ['no' => 49, 'name' => 'Staff List',        'route' => null],
-                ['no' => 50, 'name' => 'Attendance',        'route' => null],
-                ['no' => 51, 'name' => 'Shifts',            'route' => null],
-                ['no' => 52, 'name' => 'Payroll',           'route' => null],
-                ['no' => 53, 'name' => 'Salary Advance',    'route' => null],
-                ['no' => 54, 'name' => 'Performance',       'route' => null],
+                ['no' => 49, 'name' => 'Staff List',        'route' => 'tenant.hr.staff', 'tenant' => true],
+                ['no' => 50, 'name' => 'Attendance',        'route' => 'tenant.attendance', 'tenant' => true],
+                ['no' => 51, 'name' => 'Shifts',            'route' => 'tenant.shifts', 'tenant' => true],
+                ['no' => 52, 'name' => 'Payroll',           'route' => 'tenant.payroll', 'tenant' => true],
+                ['no' => 53, 'name' => 'Salary Advance',    'route' => 'tenant.advances', 'tenant' => true],
+                ['no' => 54, 'name' => 'Performance',       'route' => 'tenant.performance', 'tenant' => true],
             ],
             'Reports' => [
                 ['no' => 55, 'name' => 'Sales Report',      'route' => null],
