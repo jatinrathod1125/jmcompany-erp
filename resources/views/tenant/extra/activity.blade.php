@@ -1,6 +1,6 @@
 @extends('layouts.tenant')
 @section('title', 'Activity Log')
-@section('heading', '🕘 Activity Log (63)')
+@section('heading', 'Activity Log')
 @section('content')
 
 <form method="GET" class="card p-4 flex flex-wrap gap-3">
@@ -19,13 +19,16 @@
     <ul class="space-y-4">
         @forelse($logs as $log)
             <li class="flex gap-3">
-                <span class="mt-1 h-2.5 w-2.5 rounded-full brand-gradient shrink-0"></span>
+                <span class="mt-1.5 h-2 w-2 rounded-full bg-indigo-500 shrink-0"></span>
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-semibold">{{ $log->description ?? $log->action }}</p>
                     <p class="text-xs text-slate-400">
                         <span class="font-bold uppercase">{{ $log->action }}</span> ·
                         {{ $log->user?->name ?? 'System' }} ·
-                        {{ $log->created_at->format('d M Y, h:i A') }} ({{ $log->created_at->diffForHumans() }})
+                        <time datetime="{{ $log->created_at->toIso8601String() }}"
+                              title="{{ $log->created_at->format('l, d M Y, h:i:s A') }} IST">
+                            {{ $log->created_at->format('d M Y · h:i A') }} IST</time>
+                        ({{ $log->created_at->diffForHumans() }})
                     </p>
                 </div>
             </li>
