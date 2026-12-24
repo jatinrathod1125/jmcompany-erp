@@ -9,13 +9,15 @@
     <p class="text-cyan-200 text-sm font-semibold capitalize">{{ $tenant->business_type }} workspace · /{{ $tenant->slug }}</p>
     <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $tenant->name }} is live on JM Company</h2>
     <p class="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
-        Menu, AI import, POS billing and kitchen display are live now (modules 9-24).
-        Invoice designer and CRM arrive in phase 3.
+        POS, invoice designer, payments, dues and full CRM are live now (modules 1-40).
     </p>
     <div class="mt-5 flex flex-wrap gap-3">
         <a href="{{ route('tenant.pos', $tenant) }}" class="bg-white text-indigo-700 font-bold rounded-xl px-5 py-2.5 hover:bg-indigo-50">🧾 Open Billing</a>
         <a href="{{ route('tenant.menu-import', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">✨ AI Menu Import</a>
         <a href="{{ route('tenant.kitchen', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">👨‍🍳 Kitchen ({{ $kitchenPending ?? 0 }})</a>
+        <a href="{{ route('tenant.invoices.index', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">🧾 Invoices</a>
+        <a href="{{ route('tenant.customers.index', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">👥 Customers</a>
+        <a href="{{ route('tenant.dues', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">📒 Dues</a>
     </div>
 </div>
 
