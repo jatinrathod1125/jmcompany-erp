@@ -43,6 +43,16 @@ class Tenant extends Model
         return $this->hasMany(SalesSummary::class);
     }
 
+    // ---- phase 2 relations ----
+    public function categories() { return $this->hasMany(Category::class); }
+    public function products() { return $this->hasMany(Product::class); }
+    public function addons() { return $this->hasMany(Addon::class); }
+    public function combos() { return $this->hasMany(Combo::class); }
+    public function diningTables() { return $this->hasMany(DiningTable::class); }
+    public function coupons() { return $this->hasMany(Coupon::class); }
+    public function customers() { return $this->hasMany(Customer::class); }
+    public function orders() { return $this->hasMany(Order::class); }
+
     public function getRouteKeyName()
     {
         return 'slug';

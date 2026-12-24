@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Product extends Model
+{
+    protected $fillable = ['tenant_id','category_id','name','description','image','price','cost_price','tax_percent','food_type','stock_qty','unit','is_available','is_featured'];
+
+    protected $casts = ['is_available' => 'boolean', 'is_featured' => 'boolean', 'price' => 'float'];
+
+    public function category() { return $this->belongsTo(Category::class); }
+    public function variants() { return $this->hasMany(ProductVariant::class); }
+    public function recipe() { return $this->hasOne(Recipe::class); }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? asset('storage/' . $this->image) : null;
+    }
+}
