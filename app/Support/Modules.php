@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Single list of all 65 JM Company modules, grouped for the sidebar.
  * 'route' set = module is built and clickable, null = coming soon badge.
- * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40, Phase 4 built 41-54 (Inventory & Staff).
+ * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40, Phase 4 built 41-54, Phase 5 built 55-65. ALL 65 LIVE 🎉
  */
 class Modules
 {
@@ -81,19 +81,19 @@ class Modules
                 ['no' => 54, 'name' => 'Performance',       'route' => 'tenant.performance', 'tenant' => true],
             ],
             'Reports' => [
-                ['no' => 55, 'name' => 'Sales Report',      'route' => null],
-                ['no' => 56, 'name' => 'Product Report',    'route' => null],
-                ['no' => 57, 'name' => 'GST Report',        'route' => null],
-                ['no' => 58, 'name' => 'Profit / Loss',     'route' => null],
-                ['no' => 59, 'name' => 'Staff Report',      'route' => null],
-                ['no' => 60, 'name' => 'Export Excel/PDF',  'route' => null],
+                ['no' => 55, 'name' => 'Sales Report',      'route' => 'tenant.reports.sales', 'tenant' => true],
+                ['no' => 56, 'name' => 'Product Report',    'route' => 'tenant.reports.products', 'tenant' => true],
+                ['no' => 57, 'name' => 'GST Report',        'route' => 'tenant.reports.gst', 'tenant' => true],
+                ['no' => 58, 'name' => 'Profit / Loss',     'route' => 'tenant.reports.profit-loss', 'tenant' => true],
+                ['no' => 59, 'name' => 'Staff Report',      'route' => 'tenant.reports.staff', 'tenant' => true],
+                ['no' => 60, 'name' => 'Export Excel/PDF',  'route' => 'tenant.reports.export', 'tenant' => true],
             ],
             'Extra' => [
-                ['no' => 61, 'name' => 'Analytics',         'route' => null],
-                ['no' => 62, 'name' => 'Notifications',     'route' => null],
-                ['no' => 63, 'name' => 'Activity Log',      'route' => null],
-                ['no' => 64, 'name' => 'Backup / Export',   'route' => null],
-                ['no' => 65, 'name' => 'Public Storefront', 'route' => null],
+                ['no' => 61, 'name' => 'Analytics',         'route' => 'tenant.analytics', 'tenant' => true],
+                ['no' => 62, 'name' => 'Notifications',     'route' => 'tenant.notifications', 'tenant' => true],
+                ['no' => 63, 'name' => 'Activity Log',      'route' => 'tenant.activity-log', 'tenant' => true],
+                ['no' => 64, 'name' => 'Backup / Export',   'route' => 'tenant.backup', 'tenant' => true],
+                ['no' => 65, 'name' => 'Public Storefront', 'route' => 'tenant.storefront', 'tenant' => true],
             ],
         ];
     }
