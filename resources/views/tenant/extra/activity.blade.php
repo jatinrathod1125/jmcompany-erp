@@ -1,0 +1,38 @@
+@extends('layouts.tenant')
+@section('title', 'Activity Log')
+@section('heading', '🕘 Activity Log (63)')
+@section('content')
+
+<form method="GET" class="card p-4 flex flex-wrap gap-3">
+    <input name="search" value="{{ request('search') }}" placeholder="Search activity..."
+           class="input flex-1 min-w-[200px]">
+    <select name="action" class="input !w-auto">
+        <option value="">All actions</option>
+        @foreach($actions as $action)
+            <option value="{{ $action }}" @selected(request('action') === $action)>{{ ucfirst($action) }}</option>
+        @endforeach
+    </select>
+    <button class="btn-primary">Filter</button>
+</form>
+
+<div class="card p-5 sm:p-6 mt-5">
+    <ul class="space-y-4">
+        @forelse($logs as $log)
+            <li class="flex gap-3">
+                <span class="mt-1 h-2.5 w-2.5 rounded-full brand-gradient shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold">{{ $log->description ?? $log->action }}</p>
+                    <p class="text-xs text-slate-400">
+                        <span class="font-bold uppercase">{{ $log->action }}</span> ·
+                        {{ $log->user?->name ?? 'System' }} ·
+                        {{ $log->created_at->format('d M Y, h:i A') }} ({{ $log->created_at->diffForHumans() }})
+                    </p>
+                </div>
+            </li>
+        @empty
+            <li class="text-sm text-slate-500">No activity matches.</li>
+        @endforelse
+    </ul>
+    <div class="mt-6">{{ $logs->links() }}</div>
+</div>
+@endsection
