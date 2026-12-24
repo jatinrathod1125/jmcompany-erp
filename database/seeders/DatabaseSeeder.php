@@ -161,5 +161,8 @@ class DatabaseSeeder extends Seeder
                 }
             }
         }
+
+        // phase 2: menu, tables, coupons, demo orders
+        (new Phase2Seeder)->run();
     }
 }
