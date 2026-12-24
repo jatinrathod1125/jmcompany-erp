@@ -7,7 +7,7 @@ built phase by phase.**
 
 ![JM Company](public/images/logo.webp)
 
-**Live demo:** https://jmcompany-erp.vercel.app *(placeholder, updated after deploy)*
+**Live demo:** https://jmcompany-erp.vercel.app **
 
 | Account | Email | Password |
 |---|---|---|
