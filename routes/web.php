@@ -7,6 +7,10 @@ use App\Http\Controllers\Tenant\AddonController;
 use App\Http\Controllers\Tenant\CategoryController;
 use App\Http\Controllers\Tenant\ComboController;
 use App\Http\Controllers\Tenant\CouponController;
+use App\Http\Controllers\Tenant\CrmController;
+use App\Http\Controllers\Tenant\CustomerController;
+use App\Http\Controllers\Tenant\InvoiceController;
+use App\Http\Controllers\Tenant\PaymentController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\KitchenController;
 use App\Http\Controllers\Tenant\MenuImportController;
@@ -101,6 +105,40 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
     Route::get('/kot/{order}', [KitchenController::class, 'kot'])->name('kot.show');
     Route::resource('coupons', CouponController::class)->only(['index', 'store', 'destroy']);
 
+    // ---- Phase 3: Payments & Day Close (25-26) ----
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('/day-close', [PaymentController::class, 'dayClose'])->name('day-close');
+    Route::post('/day-close', [PaymentController::class, 'storeDayClose'])->name('day-close.store');
+
+    // ---- Phase 3: Invoice (27-32) ----
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+    Route::post('/invoices/from-order/{order}', [InvoiceController::class, 'fromOrder'])->name('invoices.from-order');
+    Route::get('/invoice-designer', [InvoiceController::class, 'designer'])->name('invoice-designer');
+    Route::put('/invoice-designer', [InvoiceController::class, 'designerUpdate'])->name('invoice-designer.update');
+    Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+    Route::get('/invoices/{invoice}/thermal', [InvoiceController::class, 'thermal'])->name('invoices.thermal');
+    Route::get('/credit-notes', [InvoiceController::class, 'creditNotes'])->name('credit-notes');
+    Route::post('/credit-notes', [InvoiceController::class, 'storeCreditNote'])->name('credit-notes.store');
+    Route::get('/dues', [InvoiceController::class, 'dues'])->name('dues');
+
+    // ---- Phase 3: CRM (33-40) ----
+    Route::resource('customers', CustomerController::class)->except(['create', 'edit']);
+    Route::get('/loyalty', [CustomerController::class, 'loyalty'])->name('loyalty');
+    Route::put('/loyalty/settings', [CustomerController::class, 'loyaltySettings'])->name('loyalty.settings');
+    Route::post('/loyalty/adjust', [CustomerController::class, 'loyaltyAdjust'])->name('loyalty.adjust');
+    Route::get('/birthdays', [CustomerController::class, 'birthdays'])->name('birthdays');
+    Route::get('/customer-groups', [CustomerController::class, 'groups'])->name('customer-groups');
+    Route::post('/customer-groups/assign', [CustomerController::class, 'groupAssign'])->name('customer-groups.assign');
+    Route::get('/feedback', [CrmController::class, 'feedback'])->name('feedback');
+    Route::post('/feedback/{feedback}/read', [CrmController::class, 'feedbackRead'])->name('feedback.read');
+    Route::get('/whatsapp', [CrmController::class, 'whatsapp'])->name('whatsapp');
+    Route::post('/whatsapp/templates', [CrmController::class, 'whatsappSave'])->name('whatsapp.save');
+    Route::get('/campaigns', [CrmController::class, 'campaigns'])->name('campaigns');
+    Route::post('/campaigns', [CrmController::class, 'campaignStore'])->name('campaigns.store');
+
     // not-yet-built modules get a nice coming soon page
     Route::get('/module/{module}', [DashboardController::class, 'comingSoon'])
         ->whereNumber('module')->name('module');
@@ -109,3 +147,7 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
 // ---- Module 16: public QR menu, customers scan and open, no login ----
 // note: defined after tenant group, /{tenant}/menu is not inside it
 Route::get('/{tenant}/menu', [QrMenuController::class, 'publicMenu'])->name('public.menu');
+
+// ---- Module 36: public feedback form, no login ----
+Route::get('/{tenant}/feedback', [CrmController::class, 'publicFeedback'])->name('public.feedback');
+Route::post('/{tenant}/feedback', [CrmController::class, 'storePublicFeedback']);
