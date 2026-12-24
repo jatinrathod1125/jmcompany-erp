@@ -57,10 +57,10 @@ class Phase4Seeder extends Seeder
                 'from_branch' => 'Main Store', 'to_branch' => 'Branch 2', 'status' => 'completed']);
 
             // staff salary by role
-            $salary = ['owner' => 45000, 'manager' => 28000, 'cashier' => 18000, 'kitchen' => 20000];
+            $salary = ['owner' => 25000, 'manager' => 18000, 'cashier' => 12000, 'kitchen' => 10000];
             $staff = $tenant->users()->get();
             foreach ($staff as $u) {
-                $u->update(['monthly_salary' => $salary[$u->role] ?? 15000,
+                $u->update(['monthly_salary' => $salary[$u->role] ?? 10000,
                     'joining_date' => now()->subMonths(8)]);
             }
 

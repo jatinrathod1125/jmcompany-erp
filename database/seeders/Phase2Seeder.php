@@ -85,6 +85,7 @@ class Phase2Seeder extends Seeder
                         'stock_qty' => rand(8, 60),
                         'is_available' => true,
                         'is_featured' => $item[1] >= 200,
+                        'image' => \App\Support\ProductImages::for($item[0]),
                     ]
                 );
             }
