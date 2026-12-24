@@ -30,6 +30,9 @@ built phase by phase.**
 ![Invoices](screenshots/10-invoices.png)
 ![Customers](screenshots/11-customers.png)
 ![CRM Campaigns](screenshots/12-crm.png)
+![Inventory Stock](screenshots/13-inventory.png)
+![Purchase Orders](screenshots/14-purchase.png)
+![Staff Payroll](screenshots/15-payroll.png)
 
 ## Tech stack
 
@@ -85,11 +88,12 @@ built phase by phase.**
 - [x] 37 WhatsApp templates + wa.me links · [x] 38 Offer Campaigns (coupon broadcast)
 - [x] 39 Birthday Reminders · [x] 40 Customer Groups & Tags
 
-### Phase 4 — Inventory & Staff
-- [ ] 41 Stock · [ ] 42 Low Stock Alerts · [ ] 43 Suppliers · [ ] 44 Purchase Orders
-- [ ] 45 Goods Received · [ ] 46 Wastage · [ ] 47 Stock Transfer · [ ] 48 Barcode
-- [ ] 49 Staff List · [ ] 50 Attendance · [ ] 51 Shifts · [ ] 52 Payroll
-- [ ] 53 Salary Advance · [ ] 54 Performance
+### Phase 4 — Inventory & Staff ✅
+- [x] 41 Stock (adjust + movement log) · [x] 42 Low Stock Alerts · [x] 43 Suppliers CRUD
+- [x] 44 Purchase Orders · [x] 45 Goods Received (stock auto-update) · [x] 46 Wastage
+- [x] 47 Stock Transfer · [x] 48 Barcode labels (Code128, printable)
+- [x] 49 Staff List (salary/shift) · [x] 50 Attendance · [x] 51 Shifts
+- [x] 52 Payroll (attendance − advance + bonus) · [x] 53 Salary Advance · [x] 54 Performance
 
 ### Phase 5 — Reports & Extra
 - [ ] 55 Sales Report · [ ] 56 Product Report · [ ] 57 GST Report · [ ] 58 Profit/Loss
@@ -105,3 +109,5 @@ built phase by phase.**
 - Feature tests: tenant isolation, role blocking, admin suspend, plan upgrade
 - POS totals/coupon/tax always recalculated on server, never trusted from JS
 - AI import has a review grid: nothing saves until owner confirms
+- Every stock change writes a movement row: purchase, wastage, transfer, adjust
+- Payroll is derived, not typed: salary × present days − advances + bonus
