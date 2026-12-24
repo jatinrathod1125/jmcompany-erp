@@ -9,7 +9,7 @@
     <p class="text-cyan-200 text-sm font-semibold capitalize">{{ $tenant->business_type }} workspace · /{{ $tenant->slug }}</p>
     <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $tenant->name }} is live on JM Company</h2>
     <p class="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
-        POS, CRM, inventory, suppliers, attendance and payroll are live now (modules 1-54).
+        All 65 modules are live now — POS, CRM, inventory, payroll, reports, analytics and your public storefront. 🎉
     </p>
     <div class="mt-5 flex flex-wrap gap-3">
         <a href="{{ route('tenant.pos', $tenant) }}" class="bg-white text-indigo-700 font-bold rounded-xl px-5 py-2.5 hover:bg-indigo-50">🧾 Open Billing</a>
@@ -21,6 +21,9 @@
         <a href="{{ route('tenant.stock.index', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">📦 Stock @if(($lowStockCount ?? 0) > 0)({{ $lowStockCount }} low ⚠️)@endif</a>
         <a href="{{ route('tenant.attendance', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">🗓️ Attendance ({{ $presentToday ?? 0 }} present)</a>
         <a href="{{ route('tenant.payroll', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">💰 Payroll</a>
+        <a href="{{ route('tenant.analytics', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">📊 Analytics</a>
+        <a href="{{ route('tenant.reports.sales', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">📈 Reports</a>
+        <a href="{{ route('tenant.storefront', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">🛍️ Storefront</a>
     </div>
 </div>
 
