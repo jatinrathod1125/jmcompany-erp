@@ -1,87 +1,246 @@
 @extends('layouts.tenant')
 @section('title', 'Products')
-@section('heading', 'Products / Menu')
+@section('heading', 'Products')
 @section('content')
 
-<div class="flex flex-wrap items-center gap-3 mb-5">
-    <form method="GET" class="flex flex-1 min-w-[240px] gap-2">
-        <input name="search" value="{{ request('search') }}" class="input" placeholder="Search product...">
-        <select name="category" class="input !w-auto" onchange="this.form.submit()">
-            <option value="">All categories</option>
-            @foreach($categories as $category)
-                <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>
-            @endforeach
-        </select>
-        <button class="btn-ghost">Search</button>
-    </form>
-    <a href="{{ route('tenant.menu-import', $tenant) }}" class="btn-ghost">✨ AI Import</a>
-    <a href="{{ route('tenant.products.create', $tenant) }}" class="btn-primary">+ Add Product</a>
+{{-- header actions --}}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h2 class="page-title">Products</h2>
+        <p class="mt-1 text-sm text-slate-500">
+            {{ number_format($products->total()) }} item{{ $products->total() == 1 ? '' : 's' }} on your menu · shown in POS, QR menu and storefront
+        </p>
+    </div>
+    <div class="flex gap-2">
+        <a href="{{ route('tenant.menu-import', $tenant) }}" class="btn-secondary">
+            @include('partials.icon', ['name' => 'sparkles', 'class' => 'h-4 w-4'])
+            AI import
+        </a>
+        <a href="{{ route('tenant.products.create', $tenant) }}" class="btn-primary">
+            @include('partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4'])
+            Add product
+        </a>
+    </div>
 </div>
 
-<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-    @forelse($products as $product)
-        <div class="card overflow-hidden {{ $product->is_available ? '' : 'opacity-60' }}">
-            @if($product->image)
-                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="h-32 w-full object-cover">
-            @else
-                <div class="h-32 brand-gradient grid place-items-center text-white text-4xl font-extrabold">
-                    {{ strtoupper(substr($product->name, 0, 1)) }}
-                </div>
-            @endif
-            <div class="p-4">
-                <div class="flex items-start gap-2">
-                    <span class="mt-0.5 h-4 w-4 shrink-0 rounded border-2 grid place-items-center {{ $product->food_type === 'veg' ? 'border-emerald-600' : 'border-rose-600' }}">
-                        <span class="h-2 w-2 rounded-full {{ $product->food_type === 'veg' ? 'bg-emerald-600' : 'bg-rose-600' }}"></span>
-                    </span>
-                    <p class="font-bold leading-snug flex-1">{{ $product->name }}</p>
-                </div>
-                <p class="text-xs text-slate-400 mt-1">{{ $product->category?->name ?? 'No category' }}
-                    @if($product->stock_qty !== null) · Stock {{ $product->stock_qty }} {{ $product->unit }} @endif
-                </p>
-                <div class="flex items-center justify-between mt-3">
-                    <p class="text-indigo-600 font-extrabold text-lg">₹{{ number_format($product->price) }}</p>
-                    <button class="toggle-available text-xs font-bold rounded-full px-3 py-1 {{ $product->is_available ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }}"
-                            data-url="{{ route('tenant.products.toggle', [$tenant, $product]) }}">
-                        {{ $product->is_available ? 'Available' : 'Sold out' }}
-                    </button>
-                </div>
-                @if($product->variants->isNotEmpty())
-                    <p class="text-xs text-slate-500 mt-2">{{ $product->variants->map(fn($v) => $v->name . ' ₹' . number_format($v->price))->join(' · ') }}</p>
-                @endif
-                <div class="flex gap-3 mt-3 text-sm font-semibold">
-                    <a href="{{ route('tenant.products.edit', [$tenant, $product]) }}" class="text-indigo-600">Edit</a>
-                    <a href="{{ route('tenant.recipes.edit', [$tenant, $product]) }}" class="text-cyan-600">Recipe</a>
-                    <form method="POST" action="{{ route('tenant.products.destroy', [$tenant, $product]) }}"
-                          onsubmit="return confirm('Delete {{ $product->name }}?')">
-                        @csrf @method('DELETE')
-                        <button class="text-rose-500">Delete</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    @empty
-        <div class="card p-8 col-span-full text-center">
-            <p class="text-4xl">🍽️</p>
-            <p class="font-bold mt-2">No products yet</p>
-            <p class="text-sm text-slate-500 mt-1">Add manually or import your full menu with AI in one go.</p>
-            <a href="{{ route('tenant.menu-import', $tenant) }}" class="btn-primary mt-4">✨ Try AI Menu Import</a>
-        </div>
-    @endforelse
-</div>
+{{-- filter bar --}}
+<form id="filter-form" method="GET" class="card mt-5 flex flex-wrap items-center gap-2 p-3">
+    <div class="relative min-w-[220px] flex-1">
+        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+            @include('partials.icon', ['name' => 'search', 'class' => 'h-4 w-4'])
+        </span>
+        <input id="product-search" name="search" value="{{ request('search') }}" autocomplete="off"
+               class="input !pl-9" placeholder="Search by product name…">
+    </div>
+    <select id="product-category" name="category" class="input !w-auto min-w-[180px]">
+        <option value="">All categories</option>
+        @foreach($categories as $category)
+            <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>
+        @endforeach
+    </select>
+    <button class="btn-secondary">Search</button>
+    @if(request('search') || request('category'))
+        <a href="{{ route('tenant.products.index', $tenant) }}" class="text-sm font-medium text-slate-500 hover:text-slate-900">Clear</a>
+    @endif
+    <span id="filter-loading" class="hidden text-[13px] text-slate-400">Loading…</span>
+</form>
 
-<div class="mt-5">{{ $products->links() }}</div>
+<div id="products-results">
+    {{-- table --}}
+    <div class="card mt-4 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[860px]">
+                <thead>
+                    <tr>
+                        <th class="th">Product</th>
+                        <th class="th">Category</th>
+                        <th class="th !text-right">Price</th>
+                        <th class="th w-44">Stock</th>
+                        <th class="th">Status</th>
+                        <th class="th !text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($products as $product)
+                        @php
+                            $isLow = $product->stock_qty !== null && $product->stock_qty <= $product->low_stock_alert;
+                            $stockPct = $product->stock_qty === null ? 0
+                                : min(100, round($product->stock_qty / max($product->stock_qty, ($product->low_stock_alert ?: 5) * 3, 1) * 100));
+                            $foodDot = match ($product->food_type) {
+                                'veg' => 'border-emerald-600 bg-emerald-600',
+                                'non_veg' => 'border-rose-600 bg-rose-600',
+                                'egg' => 'border-amber-500 bg-amber-500',
+                                default => 'border-slate-300 bg-slate-300',
+                            };
+                        @endphp
+                        <tr class="transition hover:bg-slate-50 {{ $product->is_available ? '' : 'opacity-60' }}">
+                            <td class="td">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"
+                                         class="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-slate-200">
+                                    <div class="min-w-0">
+                                        <p class="flex items-center gap-1.5 font-semibold text-slate-900">
+                                            <span class="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[3px] border {{ explode(' ', $foodDot)[0] }}" title="{{ str_replace('_', '-', $product->food_type) }}">
+                                                <span class="h-1.5 w-1.5 rounded-full {{ explode(' ', $foodDot)[1] }}"></span>
+                                            </span>
+                                            <span class="truncate">{{ $product->name }}</span>
+                                            @if($product->is_featured)<span class="badge-indigo shrink-0">Featured</span>@endif
+                                        </p>
+                                        <p class="mt-0.5 max-w-[320px] truncate text-[12.5px] text-slate-400">
+                                            @if($product->variants->isNotEmpty())
+                                                {{ $product->variants->map(fn ($v) => $v->name . ' ₹' . number_format($v->price))->join(' · ') }}
+                                            @else
+                                                {{ $product->description ?: 'No description' }}
+                                            @endif
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="td">
+                                @if($product->category)
+                                    <span class="badge-slate">{{ $product->category->name }}</span>
+                                @else
+                                    <span class="text-slate-400">—</span>
+                                @endif
+                            </td>
+                            <td class="td text-right">
+                                <span class="font-semibold tabular-nums text-slate-900">₹{{ number_format($product->price) }}</span>
+                                <span class="block text-[12px] tabular-nums text-slate-400">
+                                    cost ₹{{ number_format($product->cost_price) }} · GST {{ rtrim(rtrim(number_format($product->tax_percent, 2), '0'), '.') }}%
+                                </span>
+                            </td>
+                            <td class="td">
+                                @if($product->stock_qty === null)
+                                    <span class="text-slate-400">Not tracked</span>
+                                @else
+                                    <div class="flex items-baseline justify-between gap-2">
+                                        <span class="font-medium tabular-nums {{ $isLow ? 'text-rose-600' : 'text-slate-900' }}">
+                                            {{ $product->stock_qty }} <span class="text-[12px] font-normal text-slate-400">{{ $product->unit }}</span>
+                                        </span>
+                                        @if($isLow)<span class="badge-red">Low</span>@endif
+                                    </div>
+                                    <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                                        <div class="h-full rounded-full {{ $product->stock_qty <= 0 ? 'bg-rose-500' : ($isLow ? 'bg-amber-500' : 'bg-emerald-500') }}"
+                                             style="width: {{ $stockPct }}%"></div>
+                                    </div>
+                                @endif
+                            </td>
+                            <td class="td">
+                                <button type="button"
+                                        class="toggle-available {{ $product->is_available ? 'badge-green' : 'badge-red' }} cursor-pointer transition hover:opacity-80 disabled:opacity-50"
+                                        data-url="{{ route('tenant.products.toggle', [$tenant, $product]) }}"
+                                        title="Click to toggle availability">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $product->is_available ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                                    <span class="toggle-label">{{ $product->is_available ? 'Available' : 'Sold out' }}</span>
+                                </button>
+                            </td>
+                            <td class="td">
+                                <div class="flex items-center justify-end gap-1 text-sm font-medium">
+                                    <a href="{{ route('tenant.products.edit', [$tenant, $product]) }}"
+                                       class="rounded-md px-2 py-1 text-indigo-600 transition hover:bg-indigo-50">Edit</a>
+                                    <a href="{{ route('tenant.recipes.edit', [$tenant, $product]) }}"
+                                       class="rounded-md px-2 py-1 text-slate-600 transition hover:bg-slate-100">Recipe</a>
+                                    <form method="POST" action="{{ route('tenant.products.destroy', [$tenant, $product]) }}"
+                                          onsubmit="return confirm('Delete {{ addslashes($product->name) }}?')">
+                                        @csrf @method('DELETE')
+                                        <button class="rounded-md px-2 py-1 text-rose-600 transition hover:bg-rose-50">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="td !py-12 text-center">
+                                <span class="mx-auto grid h-10 w-10 place-items-center rounded-lg bg-slate-100 text-slate-400">
+                                    @include('partials.icon', ['name' => 'cube', 'class' => 'h-5 w-5'])
+                                </span>
+                                <p class="mt-3 font-medium text-slate-900">
+                                    {{ request('search') || request('category') ? 'No products match your filters' : 'No products yet' }}
+                                </p>
+                                <p class="mt-0.5 text-[13px] text-slate-500">Add items manually, or import your full menu with AI in one go.</p>
+                                <div class="mt-4 flex justify-center gap-2">
+                                    <a href="{{ route('tenant.menu-import', $tenant) }}" class="btn-secondary !py-1.5 text-[13px]">
+                                        @include('partials.icon', ['name' => 'sparkles', 'class' => 'h-4 w-4'])
+                                        AI menu import
+                                    </a>
+                                    <a href="{{ route('tenant.products.create', $tenant) }}" class="btn-primary !py-1.5 text-[13px]">
+                                        @include('partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4'])
+                                        Add product
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-[13px] tabular-nums text-slate-500">
+            Showing {{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }} of {{ number_format($products->total()) }}
+        </p>
+        <div class="products-pagination">{{ $products->links() }}</div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
-    // quick available toggle without page reload
-    $('.toggle-available').on('click', function () {
+    // availability toggle (delegated, survives AJAX result swaps)
+    $(document).on('click', '.toggle-available', function () {
         const btn = $(this);
+        btn.prop('disabled', true);
         $.post(btn.data('url'), { _token: $('meta[name=csrf-token]').attr('content') }, function (res) {
-            btn.text(res.available ? 'Available' : 'Sold out')
-               .toggleClass('bg-emerald-50 text-emerald-600', res.available)
-               .toggleClass('bg-rose-50 text-rose-600', !res.available);
-        });
+            btn.removeClass('badge-green badge-red')
+               .addClass(res.available ? 'badge-green' : 'badge-red')
+               .find('.toggle-label').text(res.available ? 'Available' : 'Sold out');
+            btn.find('span').first()
+               .removeClass('bg-emerald-500 bg-rose-500')
+               .addClass(res.available ? 'bg-emerald-500' : 'bg-rose-500');
+            btn.closest('tr').toggleClass('opacity-60', !res.available);
+        }).always(function () { btn.prop('disabled', false); });
     });
+
+    // live search / category / pagination without a full reload
+    (function () {
+        const form = document.getElementById('filter-form');
+        const results = document.getElementById('products-results');
+        const loading = document.getElementById('filter-loading');
+        let timer, request;
+
+        function load(url) {
+            if (request) request.abort();
+            loading.classList.remove('hidden');
+            request = $.get(url, function (html) {
+                const next = new DOMParser().parseFromString(html, 'text/html')
+                    .getElementById('products-results');
+                if (next) {
+                    results.innerHTML = next.innerHTML;
+                    history.replaceState(null, '', url);
+                }
+            }).fail(function (xhr) {
+                if (xhr.statusText !== 'abort') window.location = url;
+            }).always(function () { loading.classList.add('hidden'); });
+        }
+
+        function filterUrl() {
+            const params = new URLSearchParams(new FormData(form));
+            [...params.keys()].forEach(k => { if (!params.get(k)) params.delete(k); });
+            const qs = params.toString();
+            return window.location.pathname + (qs ? '?' + qs : '');
+        }
+
+        document.getElementById('product-search').addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(() => load(filterUrl()), 350);
+        });
+        document.getElementById('product-category').addEventListener('change', () => load(filterUrl()));
+        form.addEventListener('submit', function (e) { e.preventDefault(); load(filterUrl()); });
+        results.addEventListener('click', function (e) {
+            const link = e.target.closest('.products-pagination a');
+            if (link) { e.preventDefault(); load(link.href); }
+        });
+    })();
 </script>
 @endpush
