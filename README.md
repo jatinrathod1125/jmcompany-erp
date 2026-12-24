@@ -26,6 +26,10 @@ built phase by phase.**
 ![AI Menu Import](screenshots/06-ai-import.png)
 ![POS Billing](screenshots/07-pos.png)
 ![Kitchen Display](screenshots/08-kitchen.png)
+![Invoice Designer](screenshots/09-invoice-designer.png)
+![Invoices](screenshots/10-invoices.png)
+![Customers](screenshots/11-customers.png)
+![CRM Campaigns](screenshots/12-crm.png)
 
 ## Tech stack
 
@@ -69,13 +73,17 @@ built phase by phase.**
 - [x] 17 Billing Counter (search, category, cart, add-ons, hold bill)
 - [x] 18 Tables · [x] 19 KOT print slip · [x] 20 Kitchen Display board
 - [x] 21 Takeaway · [x] 22 Delivery · [x] 23 Split Bill · [x] 24 Coupons
-- [ ] 25 Payments · [ ] 26 Day Close (payment recorded inside POS already)
+- [x] 25 Payments (partial payment, method-wise today summary) · [x] 26 Day Close (expected vs actual cash)
 
-### Phase 3 — Invoice & CRM
-- [ ] 27 Invoices · [ ] 28 Invoice Designer · [ ] 29 GST PDF · [ ] 30 Thermal Receipt
-- [ ] 31 Refunds · [ ] 32 Due Payments · [ ] 33 Customers · [ ] 34 Customer History
-- [ ] 35 Loyalty · [ ] 36 Feedback · [ ] 37 WhatsApp · [ ] 38 Campaigns
-- [ ] 39 Birthday Reminders · [ ] 40 Customer Groups
+### Phase 3 — Invoice & CRM ✅
+- [x] 27 Invoices (from POS order one-click + manual with item rows)
+- [x] 28 Invoice Designer (modern/classic/thermal, color, logo, footer, GST toggle, live preview)
+- [x] 29 GST Invoice print/PDF (CGST/SGST breakup) · [x] 30 Thermal 80mm receipt
+- [x] 31 Credit Notes / Refunds · [x] 32 Due Payments / Udhar (WhatsApp reminder)
+- [x] 33 Customers CRUD · [x] 34 Customer History (orders, invoices, payments, points)
+- [x] 35 Loyalty Points (earn/redeem rules) · [x] 36 Feedback (public `/{slug}/feedback` + QR)
+- [x] 37 WhatsApp templates + wa.me links · [x] 38 Offer Campaigns (coupon broadcast)
+- [x] 39 Birthday Reminders · [x] 40 Customer Groups & Tags
 
 ### Phase 4 — Inventory & Staff
 - [ ] 41 Stock · [ ] 42 Low Stock Alerts · [ ] 43 Suppliers · [ ] 44 Purchase Orders
