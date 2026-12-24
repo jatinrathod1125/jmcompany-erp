@@ -132,7 +132,7 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
     Route::get('/birthdays', [CustomerController::class, 'birthdays'])->name('birthdays');
     Route::get('/customer-groups', [CustomerController::class, 'groups'])->name('customer-groups');
     Route::post('/customer-groups/assign', [CustomerController::class, 'groupAssign'])->name('customer-groups.assign');
-    Route::get('/feedback', [CrmController::class, 'feedback'])->name('feedback');
+    Route::get('/crm/feedback', [CrmController::class, 'feedback'])->name('feedback');
     Route::post('/feedback/{feedback}/read', [CrmController::class, 'feedbackRead'])->name('feedback.read');
     Route::get('/whatsapp', [CrmController::class, 'whatsapp'])->name('whatsapp');
     Route::post('/whatsapp/templates', [CrmController::class, 'whatsappSave'])->name('whatsapp.save');
