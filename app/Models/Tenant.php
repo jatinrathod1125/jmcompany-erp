@@ -59,6 +59,17 @@ class Tenant extends Model
     public function dayCloses() { return $this->hasMany(DayClose::class); }
     public function feedbacks() { return $this->hasMany(Feedback::class); }
     public function campaigns() { return $this->hasMany(Campaign::class); }
+    // phase 4 relations
+    public function suppliers() { return $this->hasMany(Supplier::class); }
+    public function purchaseOrders() { return $this->hasMany(PurchaseOrder::class); }
+    public function stockMovements() { return $this->hasMany(StockMovement::class); }
+    public function wastageLogs() { return $this->hasMany(WastageLog::class); }
+    public function stockTransfers() { return $this->hasMany(StockTransfer::class); }
+    public function attendances() { return $this->hasMany(Attendance::class); }
+    public function shifts() { return $this->hasMany(Shift::class); }
+    public function shiftAssignments() { return $this->hasMany(ShiftAssignment::class); }
+    public function salaryAdvances() { return $this->hasMany(SalaryAdvance::class); }
+    public function payrolls() { return $this->hasMany(Payroll::class); }
     // invoice design with sensible defaults (module 28)
     public function invoiceDesign(): array {
         $d = $this->settings['invoice'] ?? [];

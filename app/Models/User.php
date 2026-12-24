@@ -12,7 +12,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'tenant_id', 'name', 'email', 'password',
-        'role', 'phone', 'is_super_admin', 'status',
+        'role', 'phone', 'is_super_admin', 'status', 'monthly_salary', 'joining_date',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -22,7 +22,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_super_admin' => 'boolean',
+            'is_super_admin' => 'boolean', 'monthly_salary' => 'float', 'joining_date' => 'date',
         ];
     }
 
