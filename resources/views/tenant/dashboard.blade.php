@@ -9,12 +9,13 @@
     <p class="text-cyan-200 text-sm font-semibold capitalize">{{ $tenant->business_type }} workspace · /{{ $tenant->slug }}</p>
     <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">{{ $tenant->name }} is live on JM Company</h2>
     <p class="text-slate-200 mt-2 max-w-2xl text-sm sm:text-base">
-        Phase 1 platform is ready. Menu, POS billing, invoice designer and CRM modules are coming in the next phases —
-        your sample products and sales are already loaded below.
+        Menu, AI import, POS billing and kitchen display are live now (modules 9-24).
+        Invoice designer and CRM arrive in phase 3.
     </p>
     <div class="mt-5 flex flex-wrap gap-3">
-        <a href="{{ route('tenant.staff.index', $tenant) }}" class="bg-white text-indigo-700 font-bold rounded-xl px-5 py-2.5 hover:bg-indigo-50">Manage Staff</a>
-        <a href="{{ route('tenant.settings', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">Business Settings</a>
+        <a href="{{ route('tenant.pos', $tenant) }}" class="bg-white text-indigo-700 font-bold rounded-xl px-5 py-2.5 hover:bg-indigo-50">🧾 Open Billing</a>
+        <a href="{{ route('tenant.menu-import', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">✨ AI Menu Import</a>
+        <a href="{{ route('tenant.kitchen', $tenant) }}" class="glass rounded-xl px-5 py-2.5 font-semibold hover:bg-white/15">👨‍🍳 Kitchen ({{ $kitchenPending ?? 0 }})</a>
     </div>
 </div>
 
@@ -69,7 +70,7 @@
 <div class="card p-5 sm:p-6 mt-5">
     <div class="flex flex-wrap items-center gap-3">
         <h3 class="font-extrabold text-lg">Sample {{ ucfirst($tenant->business_type) }} products</h3>
-        <span class="text-xs font-bold bg-indigo-50 text-indigo-600 rounded-full px-3 py-1">AI MENU IMPORT COMING IN PHASE 2</span>
+        <span class="text-xs font-bold bg-indigo-50 text-indigo-600 rounded-full px-3 py-1">LIVE IN POS + QR MENU</span>
     </div>
     <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
         @foreach($sampleProducts as $product)
