@@ -13,16 +13,22 @@ class ProductImages
     public static function for(string $name): string
     {
         $n = strtolower($name);
+        // Specific items first, so e.g. "Paneer Roll" matches roll (not paneer)
+        // and "Fresh Lime Soda" matches soda (not a generic dessert).
         $map = [
+            'puff' => '1601050690597-df0568f70950', 'samosa' => '1601050690597-df0568f70950',
+            'roll' => '1626700051175-6818013e1d4f', 'wrap' => '1626700051175-6818013e1d4f',
+            'lime soda' => '1551538827-9c037cb4f32a', 'mojito' => '1551538827-9c037cb4f32a',
+            'lemonade' => '1523677011781-c91d1bbe2f9e', 'soda' => '1551538827-9c037cb4f32a',
+            'lime' => '1551538827-9c037cb4f32a',
             'truffle' => '1578985545062-69928b1d9587', 'black forest' => '1606313564200-e75d5e30476c',
             'red velvet' => '1565958011703-44f9829ba187', 'pineapple' => '1488477181946-6428a0291777',
             'cake' => '1578985545062-69928b1d9587', 'pastry' => '1486427944299-d1955d23e34d',
-            'croissant' => '1555507036-ab1f4038808a', 'puff' => '1486427944299-d1955d23e34d',
-            'roll' => '1555507036-ab1f4038808a', 'brownie' => '1606313564200-e75d5e30476c',
+            'croissant' => '1555507036-ab1f4038808a',
+            'brownie' => '1606313564200-e75d5e30476c',
             'cold coffee' => '1461023058943-07fcbe16d735', 'coffee' => '1509042239860-f550ce710b93',
             'cappuccino' => '1509042239860-f550ce710b93', 'espresso' => '1509042239860-f550ce710b93',
             'chai' => '1571934811356-5cc061b6821f', 'tea' => '1571934811356-5cc061b6821f',
-            'lime' => '1551024506-0bccd828d307', 'soda' => '1551024506-0bccd828d307',
             'sandwich' => '1528735602780-2552fd46c7af', 'maggi' => '1585032226651-759b368d7246',
             'paneer' => '1631452180519-c014fe946bc7', 'dal' => '1546833999-b9f581a1996d',
             'biryani' => '1563379091339-03b21ab4a4f8', 'naan' => '1565557623262-b51c2513a641',
