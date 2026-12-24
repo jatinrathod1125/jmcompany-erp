@@ -1,0 +1,65 @@
+# JM Company ERP (Laravel 12 + Blade) on Vercel Container Runtime.
+# This repo is an app overlay, so the image first creates a fresh Laravel
+# skeleton, then copies our app files over it.
+
+FROM php:8.4-fpm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        curl \
+        zip \
+        unzip \
+        libpng-dev \
+        libonig-dev \
+        libxml2-dev \
+        libzip-dev \
+        libsqlite3-dev \
+        libicu-dev \
+    && docker-php-ext-install \
+        mbstring \
+        exif \
+        pcntl \
+        bcmath \
+        gd \
+        zip \
+        intl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+WORKDIR /var/www
+
+# fresh Laravel 12 skeleton (brings .env.example, public/, bootstrap/...)
+RUN composer create-project laravel/laravel:^12.0 /tmp/skeleton --no-interaction --prefer-dist \
+    && cp -a /tmp/skeleton/. /var/www/ \
+    && rm -rf /tmp/skeleton
+
+# our overlay files on top of the skeleton
+COPY app ./app
+COPY database ./database
+COPY resources ./resources
+COPY routes ./routes
+COPY bootstrap ./bootstrap
+COPY public ./public
+COPY package.json tailwind.config.js postcss.config.js vite.config.js ./
+
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && npm install --no-audit --no-fund \
+    && npm run build \
+    && rm -rf node_modules \
+    && mkdir -p storage/framework/cache storage/framework/sessions \
+        storage/framework/views storage/logs bootstrap/cache database \
+    && touch database/database.sqlite \
+    && chmod -R 777 storage bootstrap/cache database
+
+ENV PORT=80
+EXPOSE 80
+
+# SQLite in the container (data resets on cold start, seeder is
+# idempotent so demo tenants come back automatically).
+# APP_KEY auto-generated if Vercel env does not provide one.
+CMD ["sh", "-c", "export APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} DB_CONNECTION=sqlite SESSION_DRIVER=cookie CACHE_STORE=array QUEUE_CONNECTION=sync LOG_CHANNEL=stderr && touch database/database.sqlite && php artisan migrate --force && php artisan db:seed --force && PHP_CLI_SERVER_WORKERS=4 php -S 0.0.0.0:${PORT:-80} -t public"]

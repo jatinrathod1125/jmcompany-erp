@@ -1,0 +1,86 @@
+# JM Company — Smart Business ERP
+
+Multi-tenant ERP SaaS for bakery, cafe, restaurant, salon, kirana and pharmacy.
+Every business signs up, gets its own URL (`/sweet-bakery`), and runs billing,
+menu, CRM, inventory and reports from one dashboard. **65 modules planned,
+built phase by phase.**
+
+![JM Company](public/images/logo.webp)
+
+**Live demo:** https://jmcompany-erp.vercel.app *(placeholder, updated after deploy)*
+
+| Account | Email | Password |
+|---|---|---|
+| Demo bakery owner | `demo@jmcompany.in` | `password` |
+| Demo cafe owner | `cafe@jmcompany.in` | `password` |
+| Super admin | `admin@jmcompany.in` | `password` |
+
+## Screenshots
+
+![Landing](screenshots/01-landing.png)
+![Dashboard](screenshots/02-dashboard.png)
+![Setup Wizard](screenshots/03-wizard.png)
+
+## Tech stack
+
+- **Laravel 12** (Blade) + **Tailwind CSS** + **jQuery** + **Alpine.js**
+- **Chart.js** dashboard graphs, **SweetAlert2** toasts/confirms
+- Single-database multi-tenancy: `tenant_id` scoping + slug middleware
+  (roadmap: [stancl/tenancy](https://tenancyforlaravel.com) for DB-per-tenant)
+- Roles (Owner/Manager/Cashier/Kitchen) with own middleware
+  (roadmap: [spatie/laravel-permission](https://spatie.be/docs/laravel-permission))
+- Deployed on Vercel Container Runtime (`Dockerfile.vercel`), SQLite demo DB
+
+> This repo is a Laravel **app overlay**: the Docker image creates a fresh
+> Laravel 12 skeleton and copies these app files over it. For local setup:
+> `composer create-project laravel/laravel jmcompany`, copy `app/ database/
+> resources/ routes/ bootstrap/ public/` over it, then
+> `php artisan migrate --seed && npm install && npm run build && php artisan serve`.
+
+## How tenancy works
+
+1. Register → tenant + owner user created in one transaction, slug = your URL.
+2. `EnsureTenantAccess` middleware resolves `/{slug}/...`, checks the user
+   belongs to that tenant (super admin can open any), blocks suspended tenants,
+   and forces the setup wizard on first visit.
+3. Every tenant-owned table carries `tenant_id`; controllers always query
+   through the tenant relation, so businesses can never see each other's data.
+
+## Modules checklist (65)
+
+### Phase 1 — Platform ✅ live
+- [x] 1 Landing page · [x] 2 Login/Signup · [x] 3 Multi-tenant workspace
+- [x] 4 Setup wizard (sample data per business type) · [x] 5 Staff & roles
+- [x] 6 Subscription plans · [x] 7 Super admin · [x] 8 Settings
+
+### Phase 2 — Menu & POS
+- [ ] 9 Categories · [ ] 10 Products/Menu · [ ] 11 Variants · [ ] 12 Add-ons
+- [ ] 13 Combos · [ ] 14 Recipes · [ ] 15 AI Menu Import (photo/PDF) · [ ] 16 QR Menu
+- [ ] 17 Billing Counter · [ ] 18 Tables · [ ] 19 KOT · [ ] 20 Kitchen Display
+- [ ] 21 Takeaway · [ ] 22 Delivery · [ ] 23 Split Bill · [ ] 24 Discounts
+- [ ] 25 Payments · [ ] 26 Day Close
+
+### Phase 3 — Invoice & CRM
+- [ ] 27 Invoices · [ ] 28 Invoice Designer · [ ] 29 GST PDF · [ ] 30 Thermal Receipt
+- [ ] 31 Refunds · [ ] 32 Due Payments · [ ] 33 Customers · [ ] 34 Customer History
+- [ ] 35 Loyalty · [ ] 36 Feedback · [ ] 37 WhatsApp · [ ] 38 Campaigns
+- [ ] 39 Birthday Reminders · [ ] 40 Customer Groups
+
+### Phase 4 — Inventory & Staff
+- [ ] 41 Stock · [ ] 42 Low Stock Alerts · [ ] 43 Suppliers · [ ] 44 Purchase Orders
+- [ ] 45 Goods Received · [ ] 46 Wastage · [ ] 47 Stock Transfer · [ ] 48 Barcode
+- [ ] 49 Staff List · [ ] 50 Attendance · [ ] 51 Shifts · [ ] 52 Payroll
+- [ ] 53 Salary Advance · [ ] 54 Performance
+
+### Phase 5 — Reports & Extra
+- [ ] 55 Sales Report · [ ] 56 Product Report · [ ] 57 GST Report · [ ] 58 Profit/Loss
+- [ ] 59 Staff Report · [ ] 60 Export · [ ] 61 Analytics · [ ] 62 Notifications
+- [ ] 63 Activity Log · [ ] 64 Backup · [ ] 65 Public Storefront
+
+## Interview talking points
+
+- Tenant isolation design and why single-DB first, stancl/tenancy later
+- Slug routing + middleware chain (auth → tenant → role)
+- Plan limits enforced in controllers (users, products)
+- Idempotent seeder so the demo resets cleanly on every cold start
+- Feature tests: tenant isolation, role blocking, admin suspend, plan upgrade
