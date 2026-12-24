@@ -16,10 +16,17 @@ class DashboardController extends Controller
 
         $today = $week->last();
 
+        // phase 2: once real POS orders exist, dashboard shows real numbers
+        $realToday = $tenant->orders()->today()
+            ->whereNotIn('status', ['held', 'cancelled']);
+        $hasRealOrders = $tenant->orders()->whereNotIn('status', ['held', 'cancelled'])->exists();
+
         return view('tenant.dashboard', [
             'tenant' => $tenant,
-            'todaySales' => $today?->amount ?? 0,
-            'todayOrders' => $today?->orders ?? 0,
+            'todaySales' => $hasRealOrders ? (clone $realToday)->sum('total') : ($today?->amount ?? 0),
+            'todayOrders' => $hasRealOrders ? $realToday->count() : ($today?->orders ?? 0),
+            'productCount' => $tenant->products()->count(),
+            'kitchenPending' => $tenant->orders()->whereIn('status', ['pending', 'preparing'])->count(),
             'weekSales' => $week->sum('amount'),
             'staffCount' => $tenant->users()->count(),
             'sampleProducts' => $tenant->settings['sample_products'] ?? [],
