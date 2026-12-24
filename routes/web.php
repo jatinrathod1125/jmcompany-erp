@@ -16,6 +16,9 @@ use App\Http\Controllers\Tenant\SupplierController;
 use App\Http\Controllers\Tenant\InvoiceController;
 use App\Http\Controllers\Tenant\PaymentController;
 use App\Http\Controllers\Tenant\DashboardController;
+use App\Http\Controllers\Tenant\ExtraController;
+use App\Http\Controllers\Tenant\ReportController;
+use App\Http\Controllers\Tenant\StorefrontController;
 use App\Http\Controllers\Tenant\KitchenController;
 use App\Http\Controllers\Tenant\MenuImportController;
 use App\Http\Controllers\Tenant\PosController;
@@ -176,6 +179,26 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
     Route::post('/advances', [HrController::class, 'storeAdvance'])->name('advances.store');
     Route::get('/performance', [HrController::class, 'performance'])->name('performance');
 
+    // ---- Phase 5: Reports (55-60) ----
+    Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
+    Route::get('/reports/products', [ReportController::class, 'products'])->name('reports.products');
+    Route::get('/reports/gst', [ReportController::class, 'gst'])->name('reports.gst');
+    Route::get('/reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
+    Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('/reports/export/{type}.csv', [ReportController::class, 'exportCsv'])->name('reports.export.csv');
+    Route::get('/reports/export/print', [ReportController::class, 'exportPrint'])->name('reports.export.print');
+
+    // ---- Phase 5: Extra (61-65) ----
+    Route::get('/analytics', [ExtraController::class, 'analytics'])->name('analytics');
+    Route::get('/notifications', [ExtraController::class, 'notifications'])->name('notifications');
+    Route::post('/notifications/read-all', [ExtraController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [ExtraController::class, 'markRead'])->name('notifications.read');
+    Route::get('/activity-log', [ExtraController::class, 'activity'])->name('activity-log');
+    Route::get('/backup', [ExtraController::class, 'backup'])->name('backup');
+    Route::get('/backup/download.json', [ExtraController::class, 'backupJson'])->name('backup.json');
+    Route::get('/storefront', [StorefrontController::class, 'share'])->name('storefront');
+
     // not-yet-built modules get a nice coming soon page
     Route::get('/module/{module}', [DashboardController::class, 'comingSoon'])
         ->whereNumber('module')->name('module');
@@ -188,3 +211,6 @@ Route::get('/{tenant}/menu', [QrMenuController::class, 'publicMenu'])->name('pub
 // ---- Module 36: public feedback form, no login ----
 Route::get('/{tenant}/feedback', [CrmController::class, 'publicFeedback'])->name('public.feedback');
 Route::post('/{tenant}/feedback', [CrmController::class, 'storePublicFeedback']);
+
+// ---- Module 65: public storefront, order on WhatsApp, no login ----
+Route::get('/{tenant}/store', [StorefrontController::class, 'show'])->name('public.store');
