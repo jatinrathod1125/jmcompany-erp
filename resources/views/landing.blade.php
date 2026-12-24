@@ -92,7 +92,7 @@
 <section id="modules" class="bg-slate-900 text-white py-16 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <h2 class="text-3xl sm:text-4xl font-extrabold text-center">65 modules, <span class="text-cyan-300">growing every phase</span></h2>
-        <p class="text-center text-slate-400 mt-3">Phase 1 (Platform) is live now — menu, POS, invoice, CRM and more coming next.</p>
+        <p class="text-center text-slate-400 mt-3">Phase 1 + 2 live now — platform, menu, AI import, POS billing and kitchen. Invoice and CRM coming next.</p>
         <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach($moduleGroups as $group => $modules)
                 <div class="glass rounded-2xl p-5">
