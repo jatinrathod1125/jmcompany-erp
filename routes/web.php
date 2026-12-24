@@ -9,6 +9,10 @@ use App\Http\Controllers\Tenant\ComboController;
 use App\Http\Controllers\Tenant\CouponController;
 use App\Http\Controllers\Tenant\CrmController;
 use App\Http\Controllers\Tenant\CustomerController;
+use App\Http\Controllers\Tenant\HrController;
+use App\Http\Controllers\Tenant\InventoryController;
+use App\Http\Controllers\Tenant\PurchaseController;
+use App\Http\Controllers\Tenant\SupplierController;
 use App\Http\Controllers\Tenant\InvoiceController;
 use App\Http\Controllers\Tenant\PaymentController;
 use App\Http\Controllers\Tenant\DashboardController;
@@ -138,6 +142,39 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
     Route::post('/whatsapp/templates', [CrmController::class, 'whatsappSave'])->name('whatsapp.save');
     Route::get('/campaigns', [CrmController::class, 'campaigns'])->name('campaigns');
     Route::post('/campaigns', [CrmController::class, 'campaignStore'])->name('campaigns.store');
+
+    // ---- Phase 4: Inventory (41-48) ----
+    Route::get('/stock', [InventoryController::class, 'index'])->name('stock.index');
+    Route::post('/stock/{product}/adjust', [InventoryController::class, 'adjust'])->name('stock.adjust');
+    Route::post('/stock/{product}/alert', [InventoryController::class, 'updateAlert'])->name('stock.alert');
+    Route::get('/low-stock', [InventoryController::class, 'lowStock'])->name('low-stock');
+    Route::resource('suppliers', SupplierController::class)->only(['index','store','update','destroy']);
+    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+    Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+    Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+    Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
+    Route::post('/purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->name('purchases.receive');
+    Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
+    Route::get('/wastage', [InventoryController::class, 'wastage'])->name('wastage');
+    Route::post('/wastage', [InventoryController::class, 'storeWastage'])->name('wastage.store');
+    Route::get('/stock-transfers', [InventoryController::class, 'transfers'])->name('transfers');
+    Route::post('/stock-transfers', [InventoryController::class, 'storeTransfer'])->name('transfers.store');
+    Route::get('/barcode', [InventoryController::class, 'barcode'])->name('barcode');
+
+    // ---- Phase 4: Staff / HR (49-54) ----
+    Route::get('/hr/staff', [HrController::class, 'staff'])->name('hr.staff');
+    Route::post('/hr/staff/{user}/salary', [HrController::class, 'updateSalary'])->name('hr.salary');
+    Route::get('/attendance', [HrController::class, 'attendance'])->name('attendance');
+    Route::post('/attendance', [HrController::class, 'storeAttendance'])->name('attendance.store');
+    Route::get('/shifts', [HrController::class, 'shifts'])->name('shifts');
+    Route::post('/shifts', [HrController::class, 'storeShift'])->name('shifts.store');
+    Route::post('/shifts/assign', [HrController::class, 'assignShift'])->name('shifts.assign');
+    Route::get('/payroll', [HrController::class, 'payroll'])->name('payroll');
+    Route::post('/payroll/generate', [HrController::class, 'generatePayroll'])->name('payroll.generate');
+    Route::post('/payroll/{payroll}/pay', [HrController::class, 'payPayroll'])->name('payroll.pay');
+    Route::get('/advances', [HrController::class, 'advances'])->name('advances');
+    Route::post('/advances', [HrController::class, 'storeAdvance'])->name('advances.store');
+    Route::get('/performance', [HrController::class, 'performance'])->name('performance');
 
     // not-yet-built modules get a nice coming soon page
     Route::get('/module/{module}', [DashboardController::class, 'comingSoon'])
