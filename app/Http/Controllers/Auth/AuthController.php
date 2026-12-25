@@ -43,6 +43,7 @@ class AuthController extends Controller
         });
 
         Auth::login($user);
+        $request->session()->regenerate();
         $user->tenant->logActivity('signup', 'Business account created');
 
         return redirect()->route('tenant.setup', $user->tenant)
@@ -71,11 +72,16 @@ class AuthController extends Controller
         return redirect($request->user()->homeUrl());
     }
 
-    // one-click demo for interview / visitors
-    public function demoLogin()
+    // one-click demo for interview / visitors.
+    // Kept as POST + @csrf on purpose: a GET login route would be
+    // login-CSRF-able and prefetchers/bots could trigger it. The
+    // 419s came from an unstable APP_KEY (see Dockerfile.vercel),
+    // not from the form, which already sends @csrf.
+    public function demoLogin(Request $request)
     {
         $user = User::where('email', 'demo@jmcompany.in')->firstOrFail();
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect($user->homeUrl());
     }
