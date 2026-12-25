@@ -30,6 +30,14 @@ class PlatformTest extends TestCase
         $this->get('/sweet-bakery/dashboard')->assertOk()->assertSee('Sweet Bakery');
     }
 
+    public function test_demo_login_is_post_only_not_get(): void
+    {
+        // GET login would be login-CSRF-able / prefetchable; the
+        // one-click demo stays POST + @csrf (419s were an unstable
+        // APP_KEY across instances, not the form).
+        $this->get('/demo-login')->assertStatus(405);
+    }
+
     public function test_register_creates_tenant_and_goes_to_wizard(): void
     {
         $this->post('/register', [
