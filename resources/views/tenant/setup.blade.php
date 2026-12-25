@@ -1,13 +1,12 @@
 @extends('layouts.app')
 @section('title', 'Setup Wizard')
 @section('content')
-<div class="min-h-screen py-10 px-4"
-     style="background: radial-gradient(800px 400px at 90% -5%, rgba(6,182,212,.25), transparent 60%), linear-gradient(160deg,#eef2ff,#f8fafc 55%)">
+<div class="min-h-screen bg-slate-50 py-8 px-4 sm:py-10">
     <div class="max-w-3xl mx-auto">
         <div class="flex items-center gap-3">
-            <img src="{{ asset('images/logo.webp') }}" class="h-12 w-12 rounded-2xl object-cover" alt="">
+            <img src="{{ asset('images/logo.webp') }}" class="h-12 w-12 rounded-xl border border-slate-200 object-cover" alt="">
             <div>
-                <h1 class="text-2xl font-extrabold">Set up {{ $tenant->name }}</h1>
+                <h1 class="page-title">Set up {{ $tenant->name }}</h1>
                 <p class="text-sm text-slate-500">Your URL: <span class="font-mono text-indigo-600">/{{ $tenant->slug }}</span> · 3 quick steps</p>
             </div>
         </div>
@@ -20,27 +19,27 @@
             <div class="flex items-center gap-2 mb-8">
                 @foreach(['Business Type', 'Business Details', 'Branding'] as $i => $label)
                     <div class="flex items-center gap-2 {{ $i < 2 ? 'flex-1' : '' }}">
-                        <span class="h-9 w-9 rounded-full grid place-items-center font-extrabold text-sm transition"
-                              :class="step >= {{ $i + 1 }} ? 'brand-gradient text-white' : 'bg-slate-100 text-slate-500'">{{ $i + 1 }}</span>
+                        <span class="h-9 w-9 rounded-full grid place-items-center font-bold text-sm transition"
+                              :class="step >= {{ $i + 1 }} ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'">{{ $i + 1 }}</span>
                         <span class="hidden sm:block text-sm font-semibold" :class="step === {{ $i + 1 }} ? 'text-slate-800' : 'text-slate-400'">{{ $label }}</span>
-                        @if($i < 2)<span class="flex-1 h-1 rounded bg-slate-100 mx-1 overflow-hidden"><span class="block h-full brand-gradient transition-all" :style="step > {{ $i + 1 }} ? 'width:100%' : 'width:0'"></span></span>@endif
+                        @if($i < 2)<span class="flex-1 h-1 rounded bg-slate-100 mx-1 overflow-hidden"><span class="block h-full bg-indigo-600 transition-all" :style="step > {{ $i + 1 }} ? 'width:100%' : 'width:0'"></span></span>@endif
                     </div>
                 @endforeach
             </div>
 
             {{-- step 1: business type --}}
             <div x-show="step === 1">
-                <h2 class="font-extrabold text-lg">What type of business is this?</h2>
+                <h2 class="section-title">What type of business is this?</h2>
                 <p class="text-sm text-slate-500 mt-1">We will load sample products and settings for your type.</p>
                 <input type="hidden" name="business_type" x-model="type">
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5">
-                    @foreach(['bakery' => 'Bakery', 'cafe' => 'Cafe', 'restaurant' => 'Restaurant',
-                              'salon' => 'Salon', 'kirana' => 'Kirana', 'pharmacy' => 'Pharmacy'] as $value => $label)
+                    @foreach(['bakery' => ['Bakery', 'gift'], 'cafe' => ['Cafe', 'store'], 'restaurant' => ['Restaurant', 'store'],
+                              'salon' => ['Salon', 'sparkles'], 'kirana' => ['Kirana', 'cart'], 'pharmacy' => ['Pharmacy', 'check']] as $value => [$label, $icon])
                         <button type="button" @click="type = '{{ $value }}'"
-                                class="rounded-2xl border-2 p-5 text-left transition hover:border-indigo-300"
-                                :class="type === '{{ $value }}' ? 'border-indigo-500 bg-indigo-50' : 'border-slate-100 bg-white'">
-                            <span class="h-10 w-10 rounded-xl brand-gradient text-white grid place-items-center font-extrabold">{{ substr($label, 0, 1) }}</span>
-                            <span class="block font-bold mt-3">{{ $label }}</span>
+                                class="min-h-[44px] rounded-xl border p-4 text-left transition hover:border-indigo-300 sm:p-5"
+                                :class="type === '{{ $value }}' ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600' : 'border-slate-200 bg-white'">
+                            <span class="grid h-10 w-10 place-items-center rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-inset ring-indigo-600/10">@include('partials.icon', ['name' => $icon, 'class' => 'h-5 w-5'])</span>
+                            <span class="mt-3 block text-sm font-semibold text-slate-900">{{ $label }}</span>
                         </button>
                     @endforeach
                 </div>
@@ -48,7 +47,7 @@
 
             {{-- step 2: details --}}
             <div x-show="step === 2" class="space-y-4">
-                <h2 class="font-extrabold text-lg">Business details</h2>
+                <h2 class="section-title">Business details</h2>
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
                         <label class="label">Phone</label>
@@ -78,7 +77,7 @@
 
             {{-- step 3: branding --}}
             <div x-show="step === 3" class="space-y-5">
-                <h2 class="font-extrabold text-lg">Branding</h2>
+                <h2 class="section-title">Branding</h2>
                 <div>
                     <label class="label">Business logo (optional)</label>
                     <input name="logo" type="file" accept="image/*" class="input">
@@ -87,7 +86,7 @@
                 <div>
                     <label class="label">Theme color</label>
                     <input type="hidden" name="theme_color" x-model="color">
-                    <div class="flex gap-3">
+                    <div class="flex flex-wrap gap-3">
                         @foreach(['#4f46e5', '#0891b2', '#059669', '#d97706', '#dc2626', '#7c3aed'] as $color)
                             <button type="button" @click="color = '{{ $color }}'"
                                     class="h-11 w-11 rounded-full ring-offset-2 transition"
@@ -96,7 +95,7 @@
                         @endforeach
                     </div>
                 </div>
-                <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-4 text-sm text-indigo-900">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
                     On finish we add sample <span class="font-bold" x-text="type"></span> products and 7 days demo
                     sales, so your dashboard looks alive from minute one.
                 </div>
@@ -104,9 +103,9 @@
 
             {{-- nav buttons --}}
             <div class="flex items-center gap-3 mt-8">
-                <button type="button" x-show="step > 1" @click="step--" class="btn-ghost">← Back</button>
-                <button type="button" x-show="step < 3" @click="step++" class="btn-primary ml-auto">Continue →</button>
-                <button type="submit" x-show="step === 3" class="btn-primary ml-auto !px-8">Finish Setup ✓</button>
+                <button type="button" x-show="step > 1" @click="step--" class="btn-secondary min-h-[44px]">Back</button>
+                <button type="button" x-show="step < 3" @click="step++" class="btn-primary ml-auto min-h-[44px]">Continue @include('partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])</button>
+                <button type="submit" x-show="step === 3" class="btn-primary ml-auto min-h-[44px] !px-8">@include('partials.icon', ['name' => 'check', 'class' => 'h-4 w-4']) Finish Setup</button>
             </div>
         </form>
     </div>

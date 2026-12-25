@@ -62,16 +62,18 @@
         <h2 class="page-title">{{ $greeting }}, {{ $firstName }}</h2>
         <p class="mt-1 text-sm text-slate-500">
             {{ now()->format('l, d M Y') }} · {{ $tenant->name }}
-            @if($kitchenPending > 0)
+            @if($kitchenPending > 0 && auth()->user()->hasPermission('kitchen.view'))
                 · <a href="{{ route('tenant.kitchen', $tenant) }}" class="font-medium text-indigo-600 hover:text-indigo-700">{{ $kitchenPending }} in kitchen</a>
             @endif
         </p>
     </div>
     <div class="flex gap-2">
+        @if(auth()->user()->hasPermission('menu.manage'))
         <a href="{{ route('tenant.products.create', $tenant) }}" class="btn-secondary">
             @include('partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4'])
             Add product
         </a>
+        @endif
         <a href="{{ route('tenant.pos', $tenant) }}" class="btn-primary">
             @include('partials.icon', ['name' => 'receipt', 'class' => 'h-4 w-4'])
             New bill
@@ -110,10 +112,12 @@
                 <h3 class="section-title">Sales</h3>
                 <p class="mt-0.5 text-[12.5px] text-slate-500">Last 7 days · ₹{{ number_format($weekSales) }} total</p>
             </div>
+            @if(auth()->user()->hasPermission('reports.view'))
             <a href="{{ route('tenant.reports.sales', $tenant) }}" class="btn-secondary !px-3 !py-1.5 text-[13px]">
                 View report
                 @include('partials.icon', ['name' => 'arrow', 'class' => 'h-3.5 w-3.5'])
             </a>
+            @endif
         </div>
         <div class="mt-4 h-[280px]"><canvas id="salesChart"></canvas></div>
     </div>
@@ -123,7 +127,7 @@
         <div class="card p-4 sm:p-5">
             <div class="flex items-center justify-between">
                 <h3 class="section-title">Top products</h3>
-                <a href="{{ route('tenant.reports.products', $tenant) }}" class="text-[13px] font-medium text-indigo-600 hover:text-indigo-700">All</a>
+                @if(auth()->user()->hasPermission('reports.view'))<a href="{{ route('tenant.reports.products', $tenant) }}" class="text-[13px] font-medium text-indigo-600 hover:text-indigo-700">All</a>@endif
             </div>
             <ul class="mt-3 space-y-3">
                 @forelse($topProducts as $product)
@@ -155,7 +159,7 @@
         <div class="card p-4 sm:p-5">
             <div class="flex items-center justify-between">
                 <h3 class="section-title">Low stock</h3>
-                @if($lowStockCount > 0)
+                @if($lowStockCount > 0 && auth()->user()->hasPermission('inventory.view'))
                     <span class="badge-amber">{{ $lowStockCount }} item{{ $lowStockCount > 1 ? 's' : '' }}</span>
                 @else
                     <span class="badge-green">All stocked</span>
@@ -178,7 +182,7 @@
                     </li>
                 @endforelse
             </ul>
-            @if($lowStockCount > 0)
+            @if($lowStockCount > 0 && auth()->user()->hasPermission('inventory.view'))
                 <a href="{{ route('tenant.low-stock', $tenant) }}" class="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-indigo-600 hover:text-indigo-700">
                     Review and reorder
                     @include('partials.icon', ['name' => 'arrow', 'class' => 'h-3.5 w-3.5'])
