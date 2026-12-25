@@ -15,7 +15,8 @@ class MenuImportController extends Controller
         return view('tenant.menu-import', [
             'tenant' => $tenant,
             'sample' => MenuImportParser::sampleMenu(),
-            'hasGemini' => (bool) env('GEMINI_API_KEY'),
+            'providers' => MenuImportParser::providers(),
+            'activeProvider' => MenuImportParser::activeProvider(),
         ]);
     }
 
