@@ -3,21 +3,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ $invoice->invoice_no }} — Thermal</title>
 <style>
-  body{font-family:ui-monospace,Menlo,monospace;background:#e2e8f0;margin:0;padding:16px;color:#0f172a}
-  .receipt{width:80mm;max-width:100%;margin:0 auto;background:#fff;padding:14px 12px;font-size:13px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  body{font-family:ui-monospace,Menlo,monospace;background:#f8fafc;margin:0;padding:16px;color:#0f172a}
+  .receipt{width:80mm;max-width:100%;margin:0 auto;background:#fff;padding:14px 12px;font-size:13px;line-height:1.55;border:1px solid #e2e8f0}
   .center{text-align:center}.row{display:flex;justify-content:space-between;gap:8px}
-  .dash{border-top:1px dashed #94a3b8;margin:8px 0}.bold{font-weight:800}
-  .btn{display:inline-block;background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;font-family:system-ui;
-       font-weight:700;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;text-decoration:none}
+  .dash{border-top:1px dashed #94a3b8;margin:8px 0}.bold{font-weight:700}
+  .btn{display:inline-flex;align-items:center;min-height:44px;background:#4f46e5;color:#fff;font-family:system-ui;
+       font-weight:600;border:1px solid #4f46e5;border-radius:8px;padding:10px 16px;cursor:pointer;text-decoration:none}
   .ghost{background:#fff;color:#334155;border:1px solid #cbd5e1}
-  @media print{body{background:#fff;padding:0}.no-print{display:none}.receipt{box-shadow:none;width:80mm}}
+  @media print{body{background:#fff;padding:0}.no-print{display:none}.receipt{border:0;width:80mm}}
   @page{size:80mm auto;margin:0}
 </style></head>
 <body>
 <div class="no-print" style="max-width:80mm;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">
-  <button class="btn" onclick="window.print()">🖨️ Print Receipt</button>
+  <button class="btn" onclick="window.print()">Print Receipt</button>
   <a class="btn ghost" href="{{ route('tenant.invoices.print', [$tenant, $invoice]) }}">GST Invoice</a>
-  <a class="btn ghost" href="{{ route('tenant.invoices.index', $tenant) }}">← Back</a>
+  <a class="btn ghost" href="{{ route('tenant.invoices.index', $tenant) }}">Back</a>
 </div>
 
 <div class="receipt">
