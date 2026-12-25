@@ -43,8 +43,11 @@ built phase by phase.**
 - **Chart.js** dashboard graphs, **SweetAlert2** toasts/confirms
 - Single-database multi-tenancy: `tenant_id` scoping + slug middleware
   (roadmap: [stancl/tenancy](https://tenancyforlaravel.com) for DB-per-tenant)
-- Roles (Owner/Manager/Cashier/Kitchen) with own middleware
-  (roadmap: [spatie/laravel-permission](https://spatie.be/docs/laravel-permission))
+- Roles & permissions matrix (`app/Support/Permissions.php`): Owner all,
+  Manager most (no subscription/backup/payroll-pay/settings change),
+  Cashier billing/orders/invoices/customer view, Kitchen kitchen/KOT only.
+  Routes use `permission:` middleware, sidebar hides no-access modules,
+  manager can never create/promote/edit an owner. Matrix page: `/{slug}/roles`
 - Deployed on Vercel Container Runtime (`Dockerfile.vercel`), SQLite demo DB
 
 > This repo is a Laravel **app overlay**: the Docker image creates a fresh
@@ -73,7 +76,7 @@ built phase by phase.**
 - [x] 9 Categories · [x] 10 Products/Menu (photo, veg mark, tax, stock) · [x] 11 Variants
 - [x] 12 Add-ons · [x] 13 Combos · [x] 14 Recipes & margin costing
 - [x] 15 AI Menu Import — photo/PDF/text → review grid → import
-      (Gemini vision when `GEMINI_API_KEY` set, smart text parser otherwise,
+      (free AI providers below, smart text parser fallback,
       sample menu button so demo works without a key)
 - [x] 16 QR Menu — public `/{slug}/menu` page + printable QR
 - [x] 17 Billing Counter (search, category, cart, add-ons, hold bill)
@@ -109,6 +112,34 @@ built phase by phase.**
 - [x] 62 Notifications (auto-generated: low stock, dues, birthdays, feedback)
 - [x] 63 Activity Log (search + action filter) · [x] 64 Backup (full JSON + CSV)
 - [x] 65 Public Storefront `/{slug}/store` (cart → WhatsApp order, share QR)
+
+## AI Menu Import — free API keys
+
+Photo/PDF menu reading uses the first free provider key found in env
+vars (never hardcoded). If one provider fails, the next is tried, then
+the smart text parser. Add the key in `.env` locally, or in
+**Vercel → Project → Settings → Environment Variables**, then redeploy.
+
+| Priority | Provider | Model (default) | Reads | Free key |
+|---|---|---|---|---|
+| 1 | Google Gemini | `gemini-2.5-flash` | Photo + PDF | https://aistudio.google.com/apikey |
+| 2 | Groq | `meta-llama/llama-4-scout-17b-16e-instruct` | Photo | https://console.groq.com/keys |
+| 3 | OpenRouter | `qwen/qwen2.5-vl-72b-instruct:free` | Photo | https://openrouter.ai/keys |
+
+```env
+GEMINI_API_KEY=your-free-key
+# GEMINI_MODEL=gemini-2.5-flash
+GROQ_API_KEY=your-free-key
+# GROQ_MODEL=meta-llama/llama-4-scout-17b-16e-instruct
+OPENROUTER_API_KEY=your-free-key
+# OPENROUTER_MODEL=qwen/qwen2.5-vl-72b-instruct:free
+```
+
+Steps: open a link above → create a free API key → paste it in env →
+redeploy/restart → open **AI Menu Import**; the page shows which
+provider is connected. Free-tier limits change over time, so check the
+provider page. Best free pick: **Gemini** (only one that also reads
+PDF menus); Groq is the fastest photo backup.
 
 ## Interview talking points
 
