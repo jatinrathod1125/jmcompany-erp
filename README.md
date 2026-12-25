@@ -56,6 +56,28 @@ built phase by phase.**
 > resources/ routes/ bootstrap/ public/` over it, then
 > `php artisan migrate --seed && npm install && npm run build && php artisan serve`.
 
+## Deployment env vars (Vercel)
+
+Set these in **Vercel → Project → Settings → Environment Variables**
+(Production + Preview), then redeploy:
+
+| Var | Value | Why |
+|---|---|---|
+| `APP_KEY` | **Required.** `base64:` + 44 chars, generate once with `php artisan key:generate --show` | Sessions use the cookie driver, so the session cookie (holding the CSRF token) is encrypted with `APP_KEY`. It must be **identical across deploys and instances** — if each cold start generates its own key, the next instance cannot decrypt the cookie, starts an empty session, and every form POST (demo login included) fails with **419 Page Expired**. Never commit it; rotating it logs everyone out. |
+| `APP_URL` / `ASSET_URL` | `https://jmcompany-erp.vercel.app` | Correct HTTPS URLs behind Vercel's proxy |
+| `APP_ENV` / `APP_DEBUG` | `production` / `false` | No debug pages in production |
+| `SESSION_SECURE_COOKIE` | `true` (Docker default) | Session cookie only over HTTPS; set `false` only for plain-HTTP local runs of the image |
+| `GEMINI_API_KEY` etc. | optional, see AI section below | AI menu import |
+
+If `APP_KEY` is missing, the container falls back to a per-container
+key file (`storage/app.key`) and logs a warning — that only keeps one
+container consistent; Vercel filesystems are ephemeral and
+per-instance, so it does **not** fix 419s across instances/redeploys.
+A malformed `APP_KEY` fails the boot with a clear log error instead of
+mysterious 419/500s. Stale forms (page open across a redeploy) are
+redirected to a fresh form with a "session expired" message instead
+of the raw 419 page.
+
 ## How tenancy works
 
 1. Register → tenant + owner user created in one transaction, slug = your URL.

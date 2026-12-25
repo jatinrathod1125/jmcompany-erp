@@ -61,5 +61,43 @@ EXPOSE 80
 
 # SQLite in the container (data resets on cold start, seeder is
 # idempotent so demo tenants come back automatically).
-# APP_KEY auto-generated if Vercel env does not provide one.
-CMD ["sh", "-c", "export TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata APP_KEY=${APP_KEY:-base64:$(head -c 32 /dev/urandom | base64)} DB_CONNECTION=sqlite SESSION_DRIVER=cookie CACHE_STORE=array QUEUE_CONNECTION=sync LOG_CHANNEL=stderr && touch database/database.sqlite && php artisan migrate --force && php artisan db:seed --force && PHP_CLI_SERVER_WORKERS=4 php -S 0.0.0.0:${PORT:-80} -t public"]
+#
+# APP_KEY MUST be set in the Vercel project env vars and kept stable
+# across deploys/instances (see README "Deployment env vars").
+# Sessions use the cookie driver, so the session cookie (which holds
+# the CSRF token) is encrypted with APP_KEY. If every cold start /
+# instance generates its own key, the next instance cannot decrypt
+# the cookie, starts an empty session, and every form POST fails
+# with 419 "Page Expired" (demo login included).
+# The storage/app.key fallback below only keeps ONE container
+# consistent if its CMD re-runs; Vercel filesystems are ephemeral
+# and per-instance, so it is NOT a substitute for the env var.
+# SESSION_SECURE_COOKIE defaults to true because Vercel serves
+# HTTPS (trustProxies in bootstrap/app.php reads X-Forwarded-Proto);
+# override to false only for plain-HTTP local runs of this image.
+CMD ["sh", "-c", "\
+  export TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata; \
+  if [ -z \"${APP_KEY:-}\" ]; then \
+    if [ -s storage/app.key ]; then \
+      APP_KEY=$(cat storage/app.key); \
+    else \
+      APP_KEY=\"base64:$(head -c 32 /dev/urandom | base64 | tr -d '\\n')\"; \
+      printf '%s' \"$APP_KEY\" > storage/app.key; \
+      chmod 600 storage/app.key; \
+    fi; \
+    echo 'WARNING: APP_KEY env var is not set; using a per-container key. Sessions/CSRF will break across instances and redeploys (419). Set a stable APP_KEY in Vercel env vars.' >&2; \
+  fi; \
+  case \"$APP_KEY\" in base64:*) ;; *) echo 'ERROR: APP_KEY must look like base64:<44 chars> (php artisan key:generate --show).' >&2; exit 1;; esac; \
+  if [ ${#APP_KEY} -ne 51 ] && [ ${#APP_KEY} -ne 31 ]; then \
+    echo 'ERROR: APP_KEY has the wrong length; expected base64: plus 44 chars (32-byte key).' >&2; exit 1; \
+  fi; \
+  export APP_KEY DB_CONNECTION=sqlite \
+    SESSION_DRIVER=${SESSION_DRIVER:-cookie} \
+    SESSION_SECURE_COOKIE=${SESSION_SECURE_COOKIE:-true} \
+    SESSION_SAME_SITE=${SESSION_SAME_SITE:-lax} \
+    CACHE_STORE=array QUEUE_CONNECTION=sync LOG_CHANNEL=stderr \
+    PHP_CLI_SERVER_WORKERS=4; \
+  touch database/database.sqlite \
+    && php artisan migrate --force \
+    && php artisan db:seed --force \
+    && exec php -S 0.0.0.0:${PORT:-80} -t public"]
