@@ -6,7 +6,7 @@
 <div class="grid lg:grid-cols-3 gap-5">
     <form method="POST" action="{{ route('tenant.coupons.store', $tenant) }}" class="card p-5 h-fit">
         @csrf
-        <h3 class="font-extrabold text-lg">Create coupon</h3>
+        <h3 class="section-title">Create coupon</h3>
         <label class="label mt-4">Code</label>
         <input name="code" required class="input uppercase" placeholder="WELCOME10">
         <div class="grid grid-cols-2 gap-3 mt-3">
@@ -21,27 +21,27 @@
         </div>
         <label class="label mt-3">Valid till</label>
         <input name="valid_till" type="date" class="input">
-        <button class="btn-primary w-full mt-4">Create Coupon</button>
+        <button class="btn-primary w-full mt-4 min-h-[44px]">Create Coupon</button>
     </form>
 
     <div class="lg:col-span-2 grid sm:grid-cols-2 gap-4 content-start">
         @forelse($coupons as $coupon)
-            <div class="relative overflow-hidden rounded-3xl text-white p-5 brand-gradient shadow-md">
-                <p class="text-xs font-bold uppercase tracking-widest text-white/70">Coupon</p>
-                <p class="text-2xl font-extrabold tracking-wide mt-1">{{ $coupon->code }}</p>
-                <p class="font-semibold mt-1">
+            <div class="card relative p-5">
+                <p class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">@include('partials.icon', ['name' => 'tag', 'class' => 'h-4 w-4 text-indigo-600']) Coupon</p>
+                <p class="text-2xl font-bold tracking-wide text-slate-900 mt-1">{{ $coupon->code }}</p>
+                <p class="font-semibold text-indigo-700 mt-1">
                     {{ $coupon->type === 'percent' ? number_format($coupon->value) . '% OFF' : '₹' . number_format($coupon->value) . ' OFF' }}
                     @if($coupon->min_order > 0) · min ₹{{ number_format($coupon->min_order) }} @endif
                     @if($coupon->max_discount) · up to ₹{{ number_format($coupon->max_discount) }} @endif
                 </p>
-                <p class="text-xs text-white/75 mt-2">
+                <p class="text-xs text-slate-500 mt-2">
                     Used {{ $coupon->used_count }} times
                     @if($coupon->valid_till) · valid till {{ $coupon->valid_till->format('d M Y') }} @endif
                 </p>
                 <form method="POST" action="{{ route('tenant.coupons.destroy', [$tenant, $coupon]) }}"
                       onsubmit="return confirm('Delete coupon {{ $coupon->code }}?')" class="absolute top-4 right-4">
                     @csrf @method('DELETE')
-                    <button class="text-white/80 hover:text-white font-bold">×</button>
+                    <button class="min-h-[44px] min-w-[44px] text-slate-400 hover:text-rose-600 font-semibold" aria-label="Delete coupon">×</button>
                 </form>
             </div>
         @empty
