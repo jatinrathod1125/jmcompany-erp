@@ -6,7 +6,7 @@
 <div class="grid lg:grid-cols-5 gap-5" x-data="comboForm()">
     <form method="POST" action="{{ route('tenant.combos.store', $tenant) }}" class="card p-5 lg:col-span-2 h-fit">
         @csrf
-        <h3 class="font-extrabold text-lg">Create combo</h3>
+        <h3 class="section-title">Create combo</h3>
         <label class="label mt-4">Combo name</label>
         <input name="name" required class="input" placeholder="Family Cake Combo">
         <label class="label mt-3">Combo price ₹</label>
@@ -24,19 +24,19 @@
                     @endforeach
                 </select>
                 <input :name="`items[${i}][qty]`" type="number" min="1" value="1" class="input !py-2 !w-20">
-                <button type="button" @click="rows.splice(i,1)" class="text-rose-500 font-bold px-1">×</button>
+                <button type="button" @click="rows.splice(i,1)" class="min-h-[44px] min-w-[44px] text-rose-600 font-semibold px-1" aria-label="Remove item">×</button>
             </div>
         </template>
-        <button type="button" @click="rows.push({})" class="text-indigo-600 font-bold text-sm">+ Add item</button>
-        <button class="btn-primary w-full mt-4">Create Combo</button>
+        <button type="button" @click="rows.push({})" class="inline-flex items-center gap-1 min-h-[44px] text-indigo-600 font-semibold text-sm hover:text-indigo-700">@include('partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4']) Add item</button>
+        <button class="btn-primary w-full mt-4 min-h-[44px]">Create Combo</button>
     </form>
 
     <div class="lg:col-span-3 grid sm:grid-cols-2 gap-4 content-start">
         @forelse($combos as $combo)
             <div class="card p-5">
                 <div class="flex items-start justify-between gap-2">
-                    <p class="font-extrabold">{{ $combo->name }}</p>
-                    <span class="text-xs font-bold bg-emerald-50 text-emerald-600 rounded-full px-2 py-1 whitespace-nowrap">
+                    <p class="section-title">{{ $combo->name }}</p>
+                    <span class="badge-green whitespace-nowrap">
                         Save ₹{{ number_format(max(0, $combo->mrp - $combo->price)) }}
                     </span>
                 </div>
@@ -48,11 +48,11 @@
                     @endforeach
                 </ul>
                 <div class="flex items-center justify-between mt-4">
-                    <p class="text-xl font-extrabold text-indigo-600">₹{{ number_format($combo->price) }}</p>
+                    <p class="text-xl font-bold text-slate-900">₹{{ number_format($combo->price) }}</p>
                     <form method="POST" action="{{ route('tenant.combos.destroy', [$tenant, $combo]) }}"
                           onsubmit="return confirm('Delete combo?')">
                         @csrf @method('DELETE')
-                        <button class="text-rose-500 font-bold text-sm">Delete</button>
+                        <button class="min-h-[44px] px-2 text-rose-600 font-semibold text-sm hover:text-rose-700">Delete</button>
                     </form>
                 </div>
             </div>
