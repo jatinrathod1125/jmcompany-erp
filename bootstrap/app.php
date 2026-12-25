@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureTenantAccess;
+use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureTenantRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'tenant' => EnsureTenantAccess::class,
             'role' => EnsureTenantRole::class,
+            'permission' => EnsurePermission::class,
             'superadmin' => EnsureSuperAdmin::class,
         ]);
     })
