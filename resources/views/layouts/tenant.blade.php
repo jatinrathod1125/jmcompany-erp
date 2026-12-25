@@ -78,6 +78,8 @@
             'tenant.staff.edit' => 'tenant.staff.index',
         ];
         $currentRoute = $routeAliases[request()->route()?->getName()] ?? request()->route()?->getName();
+        $homeUrl = $user->hasRole('kitchen') && ! $user->is_super_admin
+            ? route('tenant.kitchen', $tenant) : route('tenant.dashboard', $tenant);
         $seenRoutes = [];
         $plan = $tenant->plan;
         $productCount = $tenant->products()->count();
@@ -90,7 +92,7 @@
                :class="sidebar && 'translate-x-0'" x-cloak>
             <div class="flex h-full flex-col">
                 {{-- logo --}}
-                <a href="{{ route('tenant.dashboard', $tenant) }}" class="flex items-center gap-2.5 px-4 pt-4">
+                <a href="{{ $homeUrl }}" class="flex items-center gap-2.5 px-4 pt-4">
                     <img src="{{ asset('images/logo.webp') }}" alt="JM Company" class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200">
                     <span class="text-[15px] font-bold tracking-tight">JM Company</span>
                     <span class="badge-indigo ml-auto">ERP</span>
@@ -98,7 +100,7 @@
 
                 {{-- tenant switcher block --}}
                 <div class="px-3 pt-4">
-                    <a href="{{ route('tenant.dashboard', $tenant) }}"
+                    <a href="{{ $homeUrl }}"
                        class="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 transition hover:bg-slate-100">
                         <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-indigo-600 text-[13px] font-bold text-white">{{ $tenantInitial }}</span>
                         <span class="min-w-0 flex-1">
@@ -124,6 +126,8 @@
                 {{-- nav groups --}}
                 <nav class="sidebar-scroll flex-1 space-y-4 overflow-y-auto px-3 pb-4 pt-4">
                     @foreach(\App\Support\Modules::groups() as $group => $modules)
+                        @php $modules = collect($modules)->filter(fn ($m) => \App\Support\Permissions::canSeeRoute($user, $m['route']))->values(); @endphp
+                        @continue($modules->isEmpty())
                         <div class="nav-group" x-data="{ open: true }">
                             <button @click="open = !open"
                                     class="flex w-full items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 transition hover:text-slate-600">
@@ -162,6 +166,7 @@
                 </nav>
 
                 {{-- plan card --}}
+                @if($user->hasPermission('subscription.view'))
                 <div class="border-t border-slate-200 p-3">
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
                         <div class="flex items-baseline justify-between gap-2">
@@ -183,6 +188,7 @@
                         </a>
                     </div>
                 </div>
+                @endif
             </div>
         </aside>
         <div x-show="sidebar" x-cloak @click="sidebar = false" class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"></div>
@@ -197,7 +203,7 @@
 
                     {{-- breadcrumb: tenant / heading --}}
                     <nav class="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
-                        <a href="{{ route('tenant.dashboard', $tenant) }}" class="hidden shrink-0 font-medium text-slate-500 hover:text-slate-900 sm:block">{{ $tenant->name }}</a>
+                        <a href="{{ $homeUrl }}" class="hidden shrink-0 font-medium text-slate-500 hover:text-slate-900 sm:block">{{ $tenant->name }}</a>
                         <span class="hidden shrink-0 -rotate-90 text-slate-300 sm:block">
                             @include('partials.icon', ['name' => 'chevron', 'class' => 'h-3.5 w-3.5'])
                         </span>
@@ -205,6 +211,7 @@
                     </nav>
 
                     {{-- product search --}}
+                    @if($user->hasPermission('menu.view'))
                     <form method="GET" action="{{ route('tenant.products.index', $tenant) }}" class="ml-auto hidden w-64 md:block xl:w-80">
                         <div class="relative">
                             <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-slate-400">
@@ -213,8 +220,10 @@
                             <input name="search" type="text" placeholder="Search products…" class="input !py-1.5 !pl-8 text-[13px]">
                         </div>
                     </form>
+                    @endif
 
                     <div class="ml-auto flex items-center gap-2 md:ml-0">
+                        @if($user->hasPermission('notifications.view'))
                         <a href="{{ route('tenant.notifications', $tenant) }}"
                            class="relative rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900" title="Notifications" aria-label="Notifications">
                             @include('partials.icon', ['name' => 'bell', 'class' => 'h-5 w-5'])
@@ -222,6 +231,7 @@
                                 <span class="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
                             @endif
                         </a>
+                        @endif
                         <div class="hidden items-center gap-2.5 border-l border-slate-200 pl-3 sm:flex">
                             <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-indigo-50 text-[12px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">{{ $initials }}</span>
                             <span class="hidden leading-tight xl:block">
