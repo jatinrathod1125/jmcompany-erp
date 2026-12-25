@@ -36,6 +36,13 @@ class User extends Authenticatable
         return in_array($this->role, (array) $roles, true);
     }
 
+    // permission matrix lives in App\Support\Permissions
+    public function hasPermission(string $permission): bool
+    {
+        return $this->is_super_admin
+            || \App\Support\Permissions::can($this->role, $permission);
+    }
+
     // where should this user land after login?
     public function homeUrl(): string
     {
@@ -47,8 +54,13 @@ class User extends Authenticatable
             return route('landing');
         }
 
-        return $this->tenant->setup_completed_at
-            ? route('tenant.dashboard', $this->tenant)
-            : route('tenant.setup', $this->tenant);
+        if (! $this->tenant->setup_completed_at && $this->hasRole('owner')) {
+            return route('tenant.setup', $this->tenant);
+        }
+
+        // kitchen staff land straight on the kitchen display
+        return $this->hasRole('kitchen')
+            ? route('tenant.kitchen', $this->tenant)
+            : route('tenant.dashboard', $this->tenant);
     }
 }
