@@ -44,7 +44,7 @@ class EnsureTenantAccess
         view()->share('currentTenant', $tenant);
 
         // first time here? finish the setup wizard before anything else
-        if (! $tenant->setup_completed_at
+        if (! $tenant->setup_completed_at && $user->hasRole('owner')
             && ! $request->routeIs('tenant.setup', 'tenant.setup.store')) {
             return redirect()->route('tenant.setup', $tenant);
         }
