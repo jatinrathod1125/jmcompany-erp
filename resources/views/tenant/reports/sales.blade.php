@@ -1,6 +1,6 @@
 @extends('layouts.tenant')
 @section('title', 'Sales Report')
-@section('heading', '📈 Sales Report (55)')
+@section('heading', 'Sales Report')
 @section('content')
 @include('tenant.reports._filter')
 
@@ -12,59 +12,59 @@
         ['Best Day', $daily->isNotEmpty() ? '₹' . number_format($daily->max('sales')) : '₹0', 'highest single day'],
     ] as [$label, $value, $hint])
         <div class="card p-5">
-            <p class="text-xs font-bold uppercase tracking-wide text-slate-400">{{ $label }}</p>
-            <p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{ $value }}</p>
+            <p class="kpi-label">{{ $label }}</p>
+            <p class="kpi-value tabular-nums">{{ $value }}</p>
             <p class="text-xs text-slate-500 mt-1">{{ $hint }}</p>
         </div>
     @endforeach
 </div>
 
 <div class="card p-5 sm:p-6 mt-5">
-    <h3 class="font-extrabold text-lg">Daily sales</h3>
+    <h3 class="section-title">Daily sales</h3>
     <div class="mt-4 h-72"><canvas id="salesChart"></canvas></div>
 </div>
 
 <div class="grid md:grid-cols-2 gap-5 mt-5">
     <div class="card p-5">
-        <h3 class="font-extrabold">By order type</h3>
+        <h3 class="section-title">By order type</h3>
         <ul class="mt-3 space-y-2 text-sm">
             @forelse($byType as $type => $amount)
                 <li class="flex justify-between"><span class="capitalize">{{ str_replace('_', ' ', $type) }}</span>
-                    <b>₹{{ number_format($amount) }}</b></li>
+                    <span class="font-semibold text-slate-900 tabular-nums">₹{{ number_format($amount) }}</span></li>
             @empty <li class="text-slate-500">No orders in range.</li> @endforelse
         </ul>
     </div>
     <div class="card p-5">
-        <h3 class="font-extrabold">By payment method</h3>
+        <h3 class="section-title">By payment method</h3>
         <ul class="mt-3 space-y-2 text-sm">
             @forelse($byPayment as $method => $amount)
                 <li class="flex justify-between"><span class="uppercase">{{ $method }}</span>
-                    <b>₹{{ number_format($amount) }}</b></li>
+                    <span class="font-semibold text-slate-900 tabular-nums">₹{{ number_format($amount) }}</span></li>
             @empty <li class="text-slate-500">No orders in range.</li> @endforelse
         </ul>
     </div>
 </div>
 
-<div class="card p-5 sm:p-6 mt-5 overflow-x-auto">
-    <h3 class="font-extrabold text-lg mb-4">Recent orders</h3>
-    <table class="w-full text-sm min-w-[640px]">
-        <thead><tr class="text-left text-slate-400 border-b">
-            <th class="py-2">Order</th><th>Date</th><th>Type</th><th>Customer</th><th class="text-right">Total</th>
+<div class="card p-5 sm:p-6 mt-5">
+    <h3 class="section-title mb-4">Recent orders</h3>
+    <div class="overflow-x-auto"><table class="w-full text-sm min-w-[640px]">
+        <thead><tr>
+            <th class="th">Order</th><th class="th">Date</th><th class="th">Type</th><th class="th">Customer</th><th class="th !text-right">Total</th>
         </tr></thead>
         <tbody>
         @forelse($orders as $order)
-            <tr class="border-b border-slate-50">
-                <td class="py-2.5 font-bold">{{ $order->order_no }}</td>
-                <td>{{ $order->created_at->format('d M, h:i A') }}</td>
-                <td class="capitalize">{{ str_replace('_', ' ', $order->type) }}</td>
-                <td>{{ $order->customer_name ?? 'Walk-in' }}</td>
-                <td class="text-right font-bold">₹{{ number_format($order->total) }}</td>
+            <tr class="transition hover:bg-slate-50">
+                <td class="td font-semibold text-slate-900">{{ $order->order_no }}</td>
+                <td class="td">{{ $order->created_at->format('d M, h:i A') }}</td>
+                <td class="td capitalize">{{ str_replace('_', ' ', $order->type) }}</td>
+                <td class="td">{{ $order->customer_name ?? 'Walk-in' }}</td>
+                <td class="td text-right font-semibold text-slate-900 tabular-nums">₹{{ number_format($order->total) }}</td>
             </tr>
         @empty
-            <tr><td colspan="5" class="py-6 text-center text-slate-500">No orders in this range.</td></tr>
+            <tr><td colspan="5" class="td !py-6 text-center text-slate-500">No orders in this range.</td></tr>
         @endforelse
         </tbody>
-    </table>
+    </table></div>
 </div>
 @endsection
 
@@ -75,7 +75,7 @@
     const data = @json($chartData);
     new Chart(document.getElementById('salesChart'), {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Sales ₹', data, backgroundColor: 'rgba(99,102,241,.75)', borderRadius: 6 }] },
+        data: { labels, datasets: [{ label: 'Sales ₹', data, backgroundColor: '#4f46e5', hoverBackgroundColor: '#4338ca', borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
 </script>

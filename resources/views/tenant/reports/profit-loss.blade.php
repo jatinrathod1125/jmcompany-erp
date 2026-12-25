@@ -29,14 +29,14 @@
                 ['Refunds / credit notes', -$refunds, false],
                 ['Net profit', $net, true],
             ] as [$label, $amount, $bold])
-                <div class="flex justify-between {{ $bold ? 'border-t border-slate-100 pt-3 font-extrabold text-base' : '' }}">
+                <div class="flex justify-between {{ $bold ? 'border-t border-slate-200 pt-3 font-semibold text-base text-slate-900' : '' }}">
                     <dt class="{{ $bold ? '' : 'text-slate-500' }}">{{ $label }}</dt>
                     <dd class="{{ $amount < 0 ? 'text-rose-600' : 'text-emerald-600' }}">
                         {{ $amount < 0 ? '−' : '' }}₹{{ number_format(abs($amount)) }}</dd>
                 </div>
             @endforeach
         </dl>
-        <p class="text-xs text-slate-400 mt-4">
+        <p class="text-xs text-slate-500 mt-4">
             Purchases received in range: ₹{{ number_format($purchases) }} (stock, not counted as expense).
             COGS uses product cost price, 60% fallback where not set.
         </p>

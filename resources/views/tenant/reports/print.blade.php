@@ -4,16 +4,18 @@
     <meta charset="utf-8">
     <title>Sales Summary — {{ $tenant->name }}</title>
     <style>
-        body { font-family: Arial, sans-serif; color: #1e293b; margin: 32px; }
+        body { font-family: Arial, sans-serif; color: #0f172a; margin: 32px; }
+        .no-print { font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: #4f46e5; border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; cursor: pointer; margin-bottom: 20px; }
         h1 { margin: 0; } .muted { color: #64748b; font-size: 13px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
         th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
+        th { background: #f8fafc; color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
         .right { text-align: right; } .total { font-weight: bold; font-size: 16px; margin-top: 16px; text-align: right; }
         @media print { .no-print { display: none; } }
     </style>
 </head>
 <body>
-    <button class="no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <button class="no-print" onclick="window.print()">Print / Save PDF</button>
     <h1>{{ $tenant->name }}</h1>
     <p class="muted">Sales summary · {{ $from->format('d M Y') }} – {{ $to->format('d M Y') }}
         @if($tenant->gst_number) · GSTIN {{ $tenant->gst_number }} @endif</p>

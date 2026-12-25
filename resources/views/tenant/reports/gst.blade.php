@@ -1,6 +1,6 @@
 @extends('layouts.tenant')
 @section('title', 'GST Report')
-@section('heading', '🧾 GST Report (57)')
+@section('heading', 'GST Report')
 @section('content')
 @include('tenant.reports._filter')
 
@@ -12,8 +12,8 @@
         ['SGST (50%)', '₹' . number_format($sgst), 'state share'],
     ] as [$label, $value, $hint])
         <div class="card p-5">
-            <p class="text-xs font-bold uppercase tracking-wide text-slate-400">{{ $label }}</p>
-            <p class="text-2xl sm:text-3xl font-extrabold mt-1.5">{{ $value }}</p>
+            <p class="kpi-label">{{ $label }}</p>
+            <p class="kpi-value tabular-nums">{{ $value }}</p>
             <p class="text-xs text-slate-500 mt-1">{{ $hint }}</p>
         </div>
     @endforeach
@@ -21,51 +21,51 @@
 
 <div class="grid lg:grid-cols-2 gap-5 mt-5">
     <div class="card p-5 sm:p-6">
-        <h3 class="font-extrabold text-lg">Rate-wise breakup</h3>
-        <table class="w-full text-sm mt-4">
-            <thead><tr class="text-left text-slate-400 border-b">
-                <th class="py-2">GST rate</th><th class="text-right">Taxable</th>
-                <th class="text-right">CGST</th><th class="text-right">SGST</th>
+        <h3 class="section-title">Rate-wise breakup</h3>
+        <div class="mt-4 overflow-x-auto"><table class="w-full text-sm min-w-[420px]">
+            <thead><tr>
+                <th class="th">GST rate</th><th class="th !text-right">Taxable</th>
+                <th class="th !text-right">CGST</th><th class="th !text-right">SGST</th>
             </tr></thead>
             <tbody>
             @forelse($rates as $rate => $row)
-                <tr class="border-b border-slate-50">
-                    <td class="py-2.5 font-bold">{{ $rate }}%</td>
-                    <td class="text-right">₹{{ number_format($row['taxable']) }}</td>
-                    <td class="text-right">₹{{ number_format($row['tax'] / 2) }}</td>
-                    <td class="text-right">₹{{ number_format($row['tax'] / 2) }}</td>
+                <tr class="transition hover:bg-slate-50">
+                    <td class="td font-semibold text-slate-900 tabular-nums">{{ $rate }}%</td>
+                    <td class="td text-right tabular-nums">₹{{ number_format($row['taxable']) }}</td>
+                    <td class="td text-right tabular-nums">₹{{ number_format($row['tax'] / 2) }}</td>
+                    <td class="td text-right tabular-nums">₹{{ number_format($row['tax'] / 2) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="4" class="py-6 text-center text-slate-500">No invoices in this range.</td></tr>
+                <tr><td colspan="4" class="td !py-6 text-center text-slate-500">No invoices in this range.</td></tr>
             @endforelse
             </tbody>
-        </table>
+        </table></div>
         <p class="text-sm text-slate-500 mt-4">
-            POS sales in range: <b>₹{{ number_format($posSales) }}</b>
-            (tax collected ₹{{ number_format($posTax) }}) · GSTIN: <b>{{ $tenant->gst_number ?? '—' }}</b>
+            POS sales in range: <span class="font-semibold text-slate-900 tabular-nums">₹{{ number_format($posSales) }}</span>
+            (tax collected ₹{{ number_format($posTax) }}) · GSTIN: <span class="font-semibold text-slate-900">{{ $tenant->gst_number ?? '—' }}</span>
         </p>
     </div>
 
-    <div class="card p-5 sm:p-6 overflow-x-auto">
-        <h3 class="font-extrabold text-lg">Invoices</h3>
-        <table class="w-full text-sm mt-4 min-w-[420px]">
-            <thead><tr class="text-left text-slate-400 border-b">
-                <th class="py-2">Invoice</th><th>Customer</th>
-                <th class="text-right">Tax</th><th class="text-right">Total</th>
+    <div class="card p-5 sm:p-6">
+        <h3 class="section-title">Invoices</h3>
+        <div class="mt-4 overflow-x-auto"><table class="w-full text-sm min-w-[420px]">
+            <thead><tr>
+                <th class="th">Invoice</th><th class="th">Customer</th>
+                <th class="th !text-right">Tax</th><th class="th !text-right">Total</th>
             </tr></thead>
             <tbody>
             @forelse($invoices as $invoice)
-                <tr class="border-b border-slate-50">
-                    <td class="py-2.5 font-bold">{{ $invoice->invoice_no }}</td>
-                    <td>{{ $invoice->customer_name }}</td>
-                    <td class="text-right">₹{{ number_format($invoice->tax) }}</td>
-                    <td class="text-right font-bold">₹{{ number_format($invoice->total) }}</td>
+                <tr class="transition hover:bg-slate-50">
+                    <td class="td font-semibold text-slate-900">{{ $invoice->invoice_no }}</td>
+                    <td class="td">{{ $invoice->customer_name }}</td>
+                    <td class="td text-right tabular-nums">₹{{ number_format($invoice->tax) }}</td>
+                    <td class="td text-right font-semibold text-slate-900 tabular-nums">₹{{ number_format($invoice->total) }}</td>
                 </tr>
             @empty
-                <tr><td colspan="4" class="py-6 text-center text-slate-500">No invoices.</td></tr>
+                <tr><td colspan="4" class="td !py-6 text-center text-slate-500">No invoices.</td></tr>
             @endforelse
             </tbody>
-        </table>
+        </table></div>
     </div>
 </div>
 @endsection
