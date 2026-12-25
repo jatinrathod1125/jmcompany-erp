@@ -40,8 +40,8 @@
         <h3 class="section-title">Top products</h3>
         <ul class="mt-3 space-y-2 text-sm">
             @forelse($topProducts as $name => $row)
-                <li class="flex justify-between gap-2"><span class="truncate">{{ $name }} <span class="text-slate-400">×{{ $row['qty'] }}</span></span>
-                    <b>₹{{ number_format($row['revenue']) }}</b></li>
+                <li class="flex justify-between gap-2"><span class="truncate">{{ $name }} <span class="text-slate-500">×{{ $row['qty'] }}</span></span>
+                    <span class="font-semibold text-slate-900 tabular-nums">₹{{ number_format($row['revenue']) }}</span></li>
             @empty <li class="text-slate-500">No sales yet.</li> @endforelse
         </ul>
     </div>
@@ -50,7 +50,7 @@
         <ul class="mt-3 space-y-2 text-sm">
             @forelse($topCustomers as $customer)
                 <li class="flex justify-between gap-2"><span class="truncate">{{ $customer->name }}</span>
-                    <b>₹{{ number_format($customer->total_spent) }}</b></li>
+                    <span class="font-semibold text-slate-900 tabular-nums">₹{{ number_format($customer->total_spent) }}</span></li>
             @empty <li class="text-slate-500">No customers yet.</li> @endforelse
         </ul>
     </div>
@@ -70,7 +70,7 @@
     const typeData = @json($typeData);
     const hourLabels = @json($hourLabels);
     const hourData = @json($hourData);
-    const palette = ['#4f46e5', '#818cf8', '#0f172a', '#64748b', '#10b981', '#f59e0b'];
+    const palette = ['#4f46e5', '#818cf8', '#0f172a', '#64748b', '#a5b4fc', '#cbd5e1'];
     const rupee = v => v >= 1000 ? '₹' + (v / 1000) + 'k' : '₹' + v;
     const axis = (fmt) => ({
         y: { beginAtZero: true, border: { display: false }, grid: { color: '#f1f5f9' },
