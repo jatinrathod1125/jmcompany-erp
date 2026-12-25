@@ -59,148 +59,224 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
 
 // ---- Module 3: tenant workspace, URL like /sweet-bakery/dashboard ----
 // tenant middleware resolves slug + checks the user belongs to it.
+// Every module route also carries a permission: check from
+// App\Support\Permissions (owner all, manager most, cashier billing,
+// kitchen only kitchen/KOT).
 Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->group(function () {
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)
+        ->middleware('permission:dashboard.view')->name('dashboard');
 
-    // Module 4: setup wizard
-    Route::get('/setup', [SetupController::class, 'show'])->name('setup');
-    Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
+    // Module 4: setup wizard (owner only)
+    Route::middleware('permission:setup.manage')->group(function () {
+        Route::get('/setup', [SetupController::class, 'show'])->name('setup');
+        Route::post('/setup', [SetupController::class, 'store'])->name('setup.store');
+    });
 
-    // Module 5: staff & roles (owner/manager only)
-    Route::middleware('role:owner,manager')->group(function () {
+    // Module 5: staff & roles (owner/manager; manager cannot touch owners)
+    Route::middleware('permission:staff.manage')->group(function () {
+        Route::get('/roles', [StaffController::class, 'roles'])->name('roles');
         Route::resource('staff', StaffController::class)->except(['show']);
     });
 
-    // Module 6: subscription (owner only for upgrade)
-    Route::get('/subscription', [SubscriptionController::class, 'show'])->name('subscription');
+    // Module 6: subscription (owner only)
+    Route::get('/subscription', [SubscriptionController::class, 'show'])
+        ->middleware('permission:subscription.view')->name('subscription');
     Route::post('/subscription/upgrade', [SubscriptionController::class, 'upgrade'])
-        ->middleware('role:owner')->name('subscription.upgrade');
+        ->middleware('permission:subscription.manage')->name('subscription.upgrade');
 
-    // Module 8: settings
+    // Module 8: settings (manager can view, owner changes)
     Route::get('/settings', [SettingsController::class, 'show'])
-        ->middleware('role:owner,manager')->name('settings');
+        ->middleware('permission:settings.view')->name('settings');
     Route::put('/settings', [SettingsController::class, 'update'])
-        ->middleware('role:owner,manager')->name('settings.update');
+        ->middleware('permission:settings.manage')->name('settings.update');
 
     // ---- Phase 2: Menu & Product (9-16) ----
-    Route::resource('categories', CategoryController::class)->except(['create', 'show', 'edit']);
-    Route::resource('products', ProductController::class)->except(['show']);
-    Route::post('/products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
-    Route::get('/variants', [VariantController::class, 'index'])->name('variants.index');
-    Route::post('/variants', [VariantController::class, 'store'])->name('variants.store');
-    Route::delete('/variants/{variant}', [VariantController::class, 'destroy'])->name('variants.destroy');
-    Route::resource('addons', AddonController::class)->except(['create', 'show', 'edit']);
-    Route::resource('combos', ComboController::class)->only(['index', 'store', 'destroy']);
-    Route::get('/recipes', [RecipeController::class, 'index'])->name('recipes.index');
-    Route::get('/recipes/{product}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');
-    Route::put('/recipes/{product}', [RecipeController::class, 'update'])->name('recipes.update');
-    Route::get('/menu-import', [MenuImportController::class, 'show'])->name('menu-import');
-    Route::post('/menu-import/parse', [MenuImportController::class, 'parse'])->name('menu-import.parse');
-    Route::post('/menu-import/confirm', [MenuImportController::class, 'confirm'])->name('menu-import.confirm');
-    Route::get('/qr-menu', [QrMenuController::class, 'show'])->name('qr-menu');
+    Route::middleware('permission:menu.manage')->group(function () {
+        Route::resource('categories', CategoryController::class)->except(['create', 'show', 'edit']);
+        Route::resource('products', ProductController::class)->except(['index', 'show']);
+        Route::post('/products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
+        Route::get('/variants', [VariantController::class, 'index'])->name('variants.index');
+        Route::post('/variants', [VariantController::class, 'store'])->name('variants.store');
+        Route::delete('/variants/{variant}', [VariantController::class, 'destroy'])->name('variants.destroy');
+        Route::resource('addons', AddonController::class)->except(['create', 'show', 'edit']);
+        Route::resource('combos', ComboController::class)->only(['index', 'store', 'destroy']);
+        Route::get('/recipes', [RecipeController::class, 'index'])->name('recipes.index');
+        Route::get('/recipes/{product}/edit', [RecipeController::class, 'edit'])->name('recipes.edit');
+        Route::put('/recipes/{product}', [RecipeController::class, 'update'])->name('recipes.update');
+    });
+    Route::get('/products', [ProductController::class, 'index'])
+        ->middleware('permission:menu.view')->name('products.index');
+    Route::middleware('permission:menu.import')->group(function () {
+        Route::get('/menu-import', [MenuImportController::class, 'show'])->name('menu-import');
+        Route::post('/menu-import/parse', [MenuImportController::class, 'parse'])->name('menu-import.parse');
+        Route::post('/menu-import/confirm', [MenuImportController::class, 'confirm'])->name('menu-import.confirm');
+    });
+    Route::get('/qr-menu', [QrMenuController::class, 'show'])
+        ->middleware('permission:qr.view')->name('qr-menu');
 
     // ---- Phase 2: POS & Orders (17-24) ----
-    Route::get('/pos', [PosController::class, 'index'])->name('pos');
-    Route::post('/pos/orders', [PosController::class, 'store'])->name('pos.store');
-    Route::get('/orders', [PosController::class, 'orders'])->name('orders');
-    Route::post('/orders/{order}/split', [PosController::class, 'split'])->name('orders.split');
-    Route::delete('/orders/{order}/held', [PosController::class, 'destroyHeld'])->name('orders.held.destroy');
-    Route::resource('tables', TableController::class)->except(['create', 'show', 'edit']);
-    Route::get('/kitchen', [KitchenController::class, 'board'])->name('kitchen');
-    Route::post('/kitchen/{order}/status', [KitchenController::class, 'updateStatus'])->name('kitchen.status');
-    Route::get('/kots', [KitchenController::class, 'kots'])->name('kots');
-    Route::get('/kot/{order}', [KitchenController::class, 'kot'])->name('kot.show');
-    Route::resource('coupons', CouponController::class)->only(['index', 'store', 'destroy']);
+    Route::middleware('permission:pos.use')->group(function () {
+        Route::get('/pos', [PosController::class, 'index'])->name('pos');
+        Route::post('/pos/orders', [PosController::class, 'store'])->name('pos.store');
+    });
+    Route::middleware('permission:orders.view')->group(function () {
+        Route::get('/orders', [PosController::class, 'orders'])->name('orders');
+        Route::post('/orders/{order}/split', [PosController::class, 'split'])->name('orders.split');
+        Route::delete('/orders/{order}/held', [PosController::class, 'destroyHeld'])->name('orders.held.destroy');
+    });
+    Route::get('/tables', [TableController::class, 'index'])
+        ->middleware('permission:tables.view')->name('tables.index');
+    Route::middleware('permission:tables.manage')->group(function () {
+        Route::resource('tables', TableController::class)->except(['index', 'create', 'show', 'edit']);
+    });
+    Route::get('/kitchen', [KitchenController::class, 'board'])
+        ->middleware('permission:kitchen.view')->name('kitchen');
+    Route::post('/kitchen/{order}/status', [KitchenController::class, 'updateStatus'])
+        ->middleware('permission:kitchen.update')->name('kitchen.status');
+    Route::middleware('permission:kot.view')->group(function () {
+        Route::get('/kots', [KitchenController::class, 'kots'])->name('kots');
+        Route::get('/kot/{order}', [KitchenController::class, 'kot'])->name('kot.show');
+    });
+    Route::resource('coupons', CouponController::class)->only(['index', 'store', 'destroy'])
+        ->middleware('permission:coupons.manage');
 
     // ---- Phase 3: Payments & Day Close (25-26) ----
-    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
-    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
-    Route::get('/day-close', [PaymentController::class, 'dayClose'])->name('day-close');
-    Route::post('/day-close', [PaymentController::class, 'storeDayClose'])->name('day-close.store');
+    Route::get('/payments', [PaymentController::class, 'index'])
+        ->middleware('permission:payments.view')->name('payments.index');
+    Route::post('/payments', [PaymentController::class, 'store'])
+        ->middleware('permission:payments.manage')->name('payments.store');
+    Route::middleware('permission:dayclose.manage')->group(function () {
+        Route::get('/day-close', [PaymentController::class, 'dayClose'])->name('day-close');
+        Route::post('/day-close', [PaymentController::class, 'storeDayClose'])->name('day-close.store');
+    });
 
     // ---- Phase 3: Invoice (27-32) ----
-    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
-    Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
-    Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
-    Route::post('/invoices/from-order/{order}', [InvoiceController::class, 'fromOrder'])->name('invoices.from-order');
-    Route::get('/invoice-designer', [InvoiceController::class, 'designer'])->name('invoice-designer');
-    Route::put('/invoice-designer', [InvoiceController::class, 'designerUpdate'])->name('invoice-designer.update');
-    Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
-    Route::get('/invoices/{invoice}/thermal', [InvoiceController::class, 'thermal'])->name('invoices.thermal');
-    Route::get('/credit-notes', [InvoiceController::class, 'creditNotes'])->name('credit-notes');
-    Route::post('/credit-notes', [InvoiceController::class, 'storeCreditNote'])->name('credit-notes.store');
-    Route::get('/dues', [InvoiceController::class, 'dues'])->name('dues');
+    Route::middleware('permission:invoices.view')->group(function () {
+        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
+        Route::get('/invoices/{invoice}/thermal', [InvoiceController::class, 'thermal'])->name('invoices.thermal');
+    });
+    Route::middleware('permission:invoices.manage')->group(function () {
+        Route::get('/invoices/create', [InvoiceController::class, 'create'])->name('invoices.create');
+        Route::post('/invoices', [InvoiceController::class, 'store'])->name('invoices.store');
+        Route::post('/invoices/from-order/{order}', [InvoiceController::class, 'fromOrder'])->name('invoices.from-order');
+    });
+    Route::middleware('permission:invoices.design')->group(function () {
+        Route::get('/invoice-designer', [InvoiceController::class, 'designer'])->name('invoice-designer');
+        Route::put('/invoice-designer', [InvoiceController::class, 'designerUpdate'])->name('invoice-designer.update');
+    });
+    Route::middleware('permission:refunds.manage')->group(function () {
+        Route::get('/credit-notes', [InvoiceController::class, 'creditNotes'])->name('credit-notes');
+        Route::post('/credit-notes', [InvoiceController::class, 'storeCreditNote'])->name('credit-notes.store');
+    });
+    Route::get('/dues', [InvoiceController::class, 'dues'])
+        ->middleware('permission:dues.view')->name('dues');
 
     // ---- Phase 3: CRM (33-40) ----
-    Route::resource('customers', CustomerController::class)->except(['create', 'edit']);
-    Route::get('/loyalty', [CustomerController::class, 'loyalty'])->name('loyalty');
-    Route::put('/loyalty/settings', [CustomerController::class, 'loyaltySettings'])->name('loyalty.settings');
-    Route::post('/loyalty/adjust', [CustomerController::class, 'loyaltyAdjust'])->name('loyalty.adjust');
-    Route::get('/birthdays', [CustomerController::class, 'birthdays'])->name('birthdays');
-    Route::get('/customer-groups', [CustomerController::class, 'groups'])->name('customer-groups');
-    Route::post('/customer-groups/assign', [CustomerController::class, 'groupAssign'])->name('customer-groups.assign');
-    Route::get('/crm/feedback', [CrmController::class, 'feedback'])->name('feedback');
-    Route::post('/feedback/{feedback}/read', [CrmController::class, 'feedbackRead'])->name('feedback.read');
-    Route::get('/whatsapp', [CrmController::class, 'whatsapp'])->name('whatsapp');
-    Route::post('/whatsapp/templates', [CrmController::class, 'whatsappSave'])->name('whatsapp.save');
-    Route::get('/campaigns', [CrmController::class, 'campaigns'])->name('campaigns');
-    Route::post('/campaigns', [CrmController::class, 'campaignStore'])->name('campaigns.store');
+    Route::middleware('permission:customers.view')->group(function () {
+        Route::resource('customers', CustomerController::class)->only(['index', 'show']);
+    });
+    Route::middleware('permission:customers.manage')->group(function () {
+        Route::resource('customers', CustomerController::class)->only(['store', 'update', 'destroy']);
+    });
+    Route::middleware('permission:crm.manage')->group(function () {
+        Route::get('/loyalty', [CustomerController::class, 'loyalty'])->name('loyalty');
+        Route::put('/loyalty/settings', [CustomerController::class, 'loyaltySettings'])->name('loyalty.settings');
+        Route::post('/loyalty/adjust', [CustomerController::class, 'loyaltyAdjust'])->name('loyalty.adjust');
+        Route::get('/birthdays', [CustomerController::class, 'birthdays'])->name('birthdays');
+        Route::get('/customer-groups', [CustomerController::class, 'groups'])->name('customer-groups');
+        Route::post('/customer-groups/assign', [CustomerController::class, 'groupAssign'])->name('customer-groups.assign');
+        Route::get('/crm/feedback', [CrmController::class, 'feedback'])->name('feedback');
+        Route::post('/feedback/{feedback}/read', [CrmController::class, 'feedbackRead'])->name('feedback.read');
+        Route::get('/whatsapp', [CrmController::class, 'whatsapp'])->name('whatsapp');
+        Route::post('/whatsapp/templates', [CrmController::class, 'whatsappSave'])->name('whatsapp.save');
+        Route::get('/campaigns', [CrmController::class, 'campaigns'])->name('campaigns');
+        Route::post('/campaigns', [CrmController::class, 'campaignStore'])->name('campaigns.store');
+    });
 
     // ---- Phase 4: Inventory (41-48) ----
-    Route::get('/stock', [InventoryController::class, 'index'])->name('stock.index');
-    Route::post('/stock/{product}/adjust', [InventoryController::class, 'adjust'])->name('stock.adjust');
-    Route::post('/stock/{product}/alert', [InventoryController::class, 'updateAlert'])->name('stock.alert');
-    Route::get('/low-stock', [InventoryController::class, 'lowStock'])->name('low-stock');
-    Route::resource('suppliers', SupplierController::class)->only(['index','store','update','destroy']);
-    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
-    Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
-    Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
-    Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
-    Route::post('/purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->name('purchases.receive');
-    Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
-    Route::get('/wastage', [InventoryController::class, 'wastage'])->name('wastage');
-    Route::post('/wastage', [InventoryController::class, 'storeWastage'])->name('wastage.store');
-    Route::get('/stock-transfers', [InventoryController::class, 'transfers'])->name('transfers');
-    Route::post('/stock-transfers', [InventoryController::class, 'storeTransfer'])->name('transfers.store');
-    Route::get('/barcode', [InventoryController::class, 'barcode'])->name('barcode');
+    Route::middleware('permission:inventory.view')->group(function () {
+        Route::get('/stock', [InventoryController::class, 'index'])->name('stock.index');
+        Route::get('/low-stock', [InventoryController::class, 'lowStock'])->name('low-stock');
+    });
+    Route::middleware('permission:inventory.manage')->group(function () {
+        Route::post('/stock/{product}/adjust', [InventoryController::class, 'adjust'])->name('stock.adjust');
+        Route::post('/stock/{product}/alert', [InventoryController::class, 'updateAlert'])->name('stock.alert');
+        Route::get('/wastage', [InventoryController::class, 'wastage'])->name('wastage');
+        Route::post('/wastage', [InventoryController::class, 'storeWastage'])->name('wastage.store');
+        Route::get('/stock-transfers', [InventoryController::class, 'transfers'])->name('transfers');
+        Route::post('/stock-transfers', [InventoryController::class, 'storeTransfer'])->name('transfers.store');
+        Route::get('/barcode', [InventoryController::class, 'barcode'])->name('barcode');
+    });
+    Route::resource('suppliers', SupplierController::class)->only(['index','store','update','destroy'])
+        ->middleware('permission:suppliers.manage');
+    Route::middleware('permission:purchases.manage')->group(function () {
+        Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
+        Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+        Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+        Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
+        Route::post('/purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->name('purchases.receive');
+        Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
+    });
 
     // ---- Phase 4: Staff / HR (49-54) ----
-    Route::get('/hr/staff', [HrController::class, 'staff'])->name('hr.staff');
-    Route::post('/hr/staff/{user}/salary', [HrController::class, 'updateSalary'])->name('hr.salary');
-    Route::get('/attendance', [HrController::class, 'attendance'])->name('attendance');
-    Route::post('/attendance', [HrController::class, 'storeAttendance'])->name('attendance.store');
-    Route::get('/shifts', [HrController::class, 'shifts'])->name('shifts');
-    Route::post('/shifts', [HrController::class, 'storeShift'])->name('shifts.store');
-    Route::post('/shifts/assign', [HrController::class, 'assignShift'])->name('shifts.assign');
-    Route::get('/payroll', [HrController::class, 'payroll'])->name('payroll');
-    Route::post('/payroll/generate', [HrController::class, 'generatePayroll'])->name('payroll.generate');
-    Route::post('/payroll/{payroll}/pay', [HrController::class, 'payPayroll'])->name('payroll.pay');
-    Route::get('/advances', [HrController::class, 'advances'])->name('advances');
-    Route::post('/advances', [HrController::class, 'storeAdvance'])->name('advances.store');
-    Route::get('/performance', [HrController::class, 'performance'])->name('performance');
+    Route::middleware('permission:hr.view')->group(function () {
+        Route::get('/hr/staff', [HrController::class, 'staff'])->name('hr.staff');
+        Route::get('/attendance', [HrController::class, 'attendance'])->name('attendance');
+        Route::get('/shifts', [HrController::class, 'shifts'])->name('shifts');
+        Route::get('/performance', [HrController::class, 'performance'])->name('performance');
+    });
+    Route::middleware('permission:hr.manage')->group(function () {
+        Route::post('/hr/staff/{user}/salary', [HrController::class, 'updateSalary'])->name('hr.salary');
+        Route::post('/attendance', [HrController::class, 'storeAttendance'])->name('attendance.store');
+        Route::post('/shifts', [HrController::class, 'storeShift'])->name('shifts.store');
+        Route::post('/shifts/assign', [HrController::class, 'assignShift'])->name('shifts.assign');
+        Route::get('/advances', [HrController::class, 'advances'])->name('advances');
+        Route::post('/advances', [HrController::class, 'storeAdvance'])->name('advances.store');
+    });
+    Route::middleware('permission:payroll.view')->group(function () {
+        Route::get('/payroll', [HrController::class, 'payroll'])->name('payroll');
+        Route::post('/payroll/generate', [HrController::class, 'generatePayroll'])->name('payroll.generate');
+    });
+    // paying salary is owner-only, manager only generates
+    Route::post('/payroll/{payroll}/pay', [HrController::class, 'payPayroll'])
+        ->middleware('permission:payroll.pay')->name('payroll.pay');
 
     // ---- Phase 5: Reports (55-60) ----
-    Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
-    Route::get('/reports/products', [ReportController::class, 'products'])->name('reports.products');
-    Route::get('/reports/gst', [ReportController::class, 'gst'])->name('reports.gst');
-    Route::get('/reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
-    Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
-    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
-    Route::get('/reports/export/{type}.csv', [ReportController::class, 'exportCsv'])->name('reports.export.csv');
-    Route::get('/reports/export/print', [ReportController::class, 'exportPrint'])->name('reports.export.print');
+    Route::middleware('permission:reports.view')->group(function () {
+        Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
+        Route::get('/reports/products', [ReportController::class, 'products'])->name('reports.products');
+        Route::get('/reports/gst', [ReportController::class, 'gst'])->name('reports.gst');
+        Route::get('/reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
+        Route::get('/reports/staff', [ReportController::class, 'staff'])->name('reports.staff');
+    });
+    Route::middleware('permission:reports.export')->group(function () {
+        Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+        Route::get('/reports/export/{type}.csv', [ReportController::class, 'exportCsv'])->name('reports.export.csv');
+        Route::get('/reports/export/print', [ReportController::class, 'exportPrint'])->name('reports.export.print');
+    });
 
     // ---- Phase 5: Extra (61-65) ----
-    Route::get('/analytics', [ExtraController::class, 'analytics'])->name('analytics');
-    Route::get('/notifications', [ExtraController::class, 'notifications'])->name('notifications');
-    Route::post('/notifications/read-all', [ExtraController::class, 'markAllRead'])->name('notifications.read-all');
-    Route::post('/notifications/{notification}/read', [ExtraController::class, 'markRead'])->name('notifications.read');
-    Route::get('/activity-log', [ExtraController::class, 'activity'])->name('activity-log');
-    Route::get('/backup', [ExtraController::class, 'backup'])->name('backup');
-    Route::get('/backup/download.json', [ExtraController::class, 'backupJson'])->name('backup.json');
-    Route::get('/storefront', [StorefrontController::class, 'share'])->name('storefront');
+    Route::get('/analytics', [ExtraController::class, 'analytics'])
+        ->middleware('permission:analytics.view')->name('analytics');
+    Route::middleware('permission:notifications.view')->group(function () {
+        Route::get('/notifications', [ExtraController::class, 'notifications'])->name('notifications');
+        Route::post('/notifications/read-all', [ExtraController::class, 'markAllRead'])->name('notifications.read-all');
+        Route::post('/notifications/{notification}/read', [ExtraController::class, 'markRead'])->name('notifications.read');
+    });
+    Route::get('/activity-log', [ExtraController::class, 'activity'])
+        ->middleware('permission:activity.view')->name('activity-log');
+    // full data backup is owner-only
+    Route::middleware('permission:backup.manage')->group(function () {
+        Route::get('/backup', [ExtraController::class, 'backup'])->name('backup');
+        Route::get('/backup/download.json', [ExtraController::class, 'backupJson'])->name('backup.json');
+    });
+    Route::get('/storefront', [StorefrontController::class, 'share'])
+        ->middleware('permission:storefront.manage')->name('storefront');
 
     // not-yet-built modules get a nice coming soon page
     Route::get('/module/{module}', [DashboardController::class, 'comingSoon'])
+        ->middleware('permission:dashboard.view')
         ->whereNumber('module')->name('module');
 });
 
