@@ -6,23 +6,23 @@
 <div class="card overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm min-w-[680px]">
-            <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-400">
-                <tr><th class="px-5 py-3">KOT</th><th class="px-5 py-3">Order</th><th class="px-5 py-3">Items</th>
-                    <th class="px-5 py-3">Type</th><th class="px-5 py-3">Status</th><th class="px-5 py-3">Time</th><th class="px-5 py-3"></th></tr>
+            <thead>
+                <tr><th class="th">KOT</th><th class="th">Order</th><th class="th">Items</th>
+                    <th class="th">Type</th><th class="th">Status</th><th class="th">Time</th><th class="th"></th></tr>
             </thead>
             <tbody>
             @forelse($orders as $order)
-                <tr class="border-t border-slate-100">
-                    <td class="px-5 py-3 font-extrabold">{{ $order->kot_no }}</td>
-                    <td class="px-5 py-3 font-semibold">{{ $order->order_no }}</td>
-                    <td class="px-5 py-3 text-slate-500">{{ $order->items->sum('qty') }} items</td>
-                    <td class="px-5 py-3 capitalize">{{ str_replace('_', '-', $order->type) }}</td>
-                    <td class="px-5 py-3"><span class="text-xs font-bold rounded-full bg-indigo-50 text-indigo-600 px-2.5 py-1 capitalize">{{ $order->status }}</span></td>
-                    <td class="px-5 py-3 text-slate-500">{{ $order->created_at->format('h:i A') }}</td>
-                    <td class="px-5 py-3 text-right"><a target="_blank" href="{{ route('tenant.kot.show', [$tenant, $order]) }}" class="text-indigo-600 font-bold">Print 🖨️</a></td>
+                <tr class="hover:bg-slate-50">
+                    <td class="td font-bold text-slate-900">{{ $order->kot_no }}</td>
+                    <td class="td font-semibold text-slate-900">{{ $order->order_no }}</td>
+                    <td class="td text-slate-500">{{ $order->items->sum('qty') }} items</td>
+                    <td class="td capitalize">{{ str_replace('_', '-', $order->type) }}</td>
+                    <td class="td"><span class="badge-indigo capitalize">{{ $order->status }}</span></td>
+                    <td class="td text-slate-500">{{ $order->created_at->format('h:i A') }}</td>
+                    <td class="td text-right"><a target="_blank" href="{{ route('tenant.kot.show', [$tenant, $order]) }}" class="inline-flex items-center gap-1 min-h-[44px] text-indigo-600 font-semibold hover:text-indigo-700">@include('partials.icon', ['name' => 'receipt', 'class' => 'h-4 w-4']) Print</a></td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="px-5 py-10 text-center text-slate-500">No KOTs yet. Place an order from POS.</td></tr>
+                <tr><td colspan="7" class="td py-10 text-center text-slate-500">No KOTs yet. Place an order from POS.</td></tr>
             @endforelse
             </tbody>
         </table>

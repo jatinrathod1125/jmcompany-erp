@@ -13,10 +13,10 @@
         hr { border: none; border-top: 1px dashed #cbd5e1; margin: 12px 0; }
         table { width: 100%; font-size: 14px; border-collapse: collapse; }
         td { padding: 4px 0; vertical-align: top; }
-        .qty { font-weight: 800; width: 36px; }
-        .big { font-size: 20px; font-weight: 800; }
-        button { display: block; margin: 16px auto 0; padding: 10px 22px; border: 0; border-radius: 10px;
-                 background: linear-gradient(135deg,#4f46e5,#06b6d4); color: #fff; font-weight: 700; cursor: pointer; }
+        .qty { font-weight: 700; width: 36px; }
+        .big { font-size: 20px; font-weight: 700; }
+        button { display: block; margin: 16px auto 0; min-height: 44px; padding: 10px 22px; border: 0; border-radius: 8px;
+                 background: #4f46e5; color: #fff; font-weight: 600; cursor: pointer; }
         @media print { body { background: #fff; padding: 0; } button { display: none; } .slip { box-shadow: none; } }
     </style>
 </head>
@@ -41,10 +41,10 @@
                 </tr>
             @endforeach
         </table>
-        @if($order->notes)<hr><p>📝 {{ $order->notes }}</p>@endif
+        @if($order->notes)<hr><p><b>Note:</b> {{ $order->notes }}</p>@endif
         <hr>
         <p class="center muted">JM Company ERP</p>
-        <button onclick="window.print()">🖨️ Print KOT</button>
+        <button onclick="window.print()">Print KOT</button>
     </div>
 </body>
 </html>
