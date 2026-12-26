@@ -57,9 +57,88 @@ function runArtisan(string $command, int $attempts): bool
     return false;
 }
 
-function migrateAndSeed(): bool
+function migrateAndSeed(bool $migrate = true, bool $seed = true): bool
 {
-    return runArtisan('migrate', 5) && runArtisan('db:seed', 3);
+    return (! $migrate || runArtisan('migrate', 5))
+        && (! $seed || runArtisan('db:seed', 3));
+}
+
+/**
+ * Migration names that must be recorded before boot can skip artisan.
+ * Overlay migrations are read from disk so new files are picked up
+ * automatically; the three Laravel skeleton migrations live in the
+ * container image, not this repo, so they are listed explicitly.
+ */
+function expectedMigrations(): array
+{
+    $names = [
+        '0001_01_01_000000_create_users_table',
+        '0001_01_01_000001_create_cache_table',
+        '0001_01_01_000002_create_jobs_table',
+    ];
+    foreach (glob(__DIR__.'/migrations/*.php') ?: [] as $file) {
+        $names[] = basename($file, '.php');
+    }
+
+    return array_values(array_unique($names));
+}
+
+/**
+ * Fast state check (a few indexed PDO queries, no artisan boot):
+ * are all migrations recorded, and is seeding still needed?
+ * Seeding is needed only when plans are missing, or demo mode is on
+ * and the demo tenant is missing, or a super-admin password is set
+ * and that account is missing. Any doubt (missing table, query
+ * error) reports work needed, so the safe slow path runs.
+ *
+ * @return array{migrations_complete: bool, seed_needed: bool}
+ */
+function databaseState(PDO $pdo): array
+{
+    $incomplete = ['migrations_complete' => false, 'seed_needed' => true];
+    try {
+        $tables = $pdo->query(
+            "SELECT to_regclass('public.migrations') IS NOT NULL AS migrations,
+                    to_regclass('public.plans') IS NOT NULL AS plans,
+                    to_regclass('public.tenants') IS NOT NULL AS tenants,
+                    to_regclass('public.users') IS NOT NULL AS users"
+        )->fetch(PDO::FETCH_ASSOC);
+        if (! $tables['migrations']) {
+            return $incomplete;
+        }
+
+        $expected = expectedMigrations();
+        $placeholders = implode(',', array_fill(0, count($expected), '?'));
+        $stmt = $pdo->prepare(
+            "SELECT count(DISTINCT migration) FROM migrations WHERE migration IN ({$placeholders})"
+        );
+        $stmt->execute($expected);
+        $migrationsComplete = (int) $stmt->fetchColumn() >= count($expected);
+
+        $seedNeeded = ! $tables['plans']
+            || (int) $pdo->query('SELECT count(*) FROM plans')->fetchColumn() === 0;
+
+        if (! $seedNeeded && filter_var(getenv('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN)) {
+            $seedNeeded = ! $tables['tenants']
+                || (int) $pdo->query(
+                    "SELECT count(*) FROM tenants WHERE slug = 'sweet-bakery'"
+                )->fetchColumn() === 0;
+        }
+        if (! $seedNeeded && getenv('SUPER_ADMIN_PASSWORD')) {
+            $seedNeeded = ! $tables['users']
+                || (int) $pdo->query(
+                    "SELECT count(*) FROM users WHERE email = 'admin@jmcompany.in'"
+                )->fetchColumn() === 0;
+        }
+
+        return ['migrations_complete' => $migrationsComplete, 'seed_needed' => $seedNeeded];
+    } catch (PDOException $e) {
+        logLine('State check failed ('.$e->getMessage().'); running migrate/seed.');
+        // A failed query can poison an open transaction (the lock
+        // re-check runs inside one); roll back is the caller's job
+        // only when it holds the lock, handled there.
+        return $incomplete;
+    }
 }
 
 /**
@@ -127,10 +206,22 @@ if ($pdo === null) {
     exit(migrateAndSeed() ? 0 : 1);
 }
 
-// Wait for the lock instead of racing. Bounded so a genuinely stuck
-// holder surfaces as a failed boot (which the platform retries)
-// rather than an instance that hangs forever.
-$timeoutSeconds = (int) (getenv('MIGRATE_LOCK_TIMEOUT') ?: 180);
+// Fast path: schema complete and seed present -> start the server
+// immediately. Booting artisan migrate+seed on every cold start
+// blew Vercel's 60s startup timeout even when there was no work.
+$state = databaseState($pdo);
+if ($state['migrations_complete'] && ! $state['seed_needed']) {
+    logLine('Migrations complete and seed present; skipping migrate/seed.');
+    exit(0);
+}
+logLine('Migrations complete: '.($state['migrations_complete'] ? 'yes' : 'no')
+    .'; seed needed: '.($state['seed_needed'] ? 'yes' : 'no').'.');
+
+// Wait for the lock instead of racing. Bounded below Vercel's 60s
+// startup timeout: a waiter that cannot get the lock in time fails
+// boot, the platform retries it, and by then the holder has usually
+// finished so the retry takes the fast path above.
+$timeoutSeconds = (int) (getenv('MIGRATE_LOCK_TIMEOUT') ?: 45);
 $deadline = time() + $timeoutSeconds;
 $locked = false;
 
@@ -155,7 +246,15 @@ if (! $locked) {
 logLine('Advisory lock acquired; migrating + seeding serialized.');
 
 try {
-    $ok = migrateAndSeed();
+    // Re-check under the lock: the instance we waited for may have
+    // done everything, in which case artisan never boots at all.
+    $state = databaseState($pdo);
+    if ($state['migrations_complete'] && ! $state['seed_needed']) {
+        logLine('Another instance finished migrate/seed; nothing to do.');
+        $ok = true;
+    } else {
+        $ok = migrateAndSeed(! $state['migrations_complete'], $state['seed_needed']);
+    }
 } finally {
     // COMMIT releases the transaction-scoped advisory lock. The
     // lock-holding transaction itself wrote nothing.
