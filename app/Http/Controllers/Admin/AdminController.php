@@ -15,13 +15,20 @@ class AdminController extends Controller
         $tenants = Tenant::with(['plan', 'owner'])->withCount('users')->latest()->get();
         $plans = Plan::withCount('tenants')->orderBy('price')->get();
 
-        // tenant growth for the chart: cumulative signups, last 14 days
+        // tenant growth for the chart: cumulative signups, last
+        // 14 days - one grouped query instead of a COUNT per day
+        $signupsByDay = Tenant::where('created_at', '>=', now()->subDays(13)->startOfDay())
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as signups')
+            ->groupByRaw('DATE(created_at)')->get()
+            ->mapWithKeys(fn ($row) => [substr((string) $row->day, 0, 10) => (int) $row->signups]);
+        $running = Tenant::where('created_at', '<', now()->subDays(13)->startOfDay())->count();
         $growthLabels = [];
         $growthData = [];
         for ($i = 13; $i >= 0; $i--) {
             $day = now()->subDays($i);
+            $running += $signupsByDay->get($day->toDateString(), 0);
             $growthLabels[] = $day->format('d M');
-            $growthData[] = Tenant::whereDate('created_at', '<=', $day->toDateString())->count();
+            $growthData[] = $running;
         }
 
         return view('admin.dashboard', [
