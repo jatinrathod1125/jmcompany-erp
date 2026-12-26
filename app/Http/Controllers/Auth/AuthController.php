@@ -95,7 +95,8 @@ class AuthController extends Controller
         return redirect($request->user()->homeUrl());
     }
 
-    // one-click demo for interview / visitors.
+    // one-click demo for interview / visitors: logs into the
+    // Tea Post Cafe demo tenant (cafe@jmcompany.in).
     // Kept as POST + @csrf on purpose: a GET login route would be
     // login-CSRF-able and prefetchers/bots could trigger it. The
     // 419s came from an unstable APP_KEY (see Dockerfile.vercel),
@@ -106,7 +107,7 @@ class AuthController extends Controller
     {
         abort_unless(filter_var(env('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN), 404);
 
-        $user = User::where('email', 'demo@jmcompany.in')->firstOrFail();
+        $user = User::where('email', 'cafe@jmcompany.in')->firstOrFail();
         Auth::login($user);
         $request->session()->regenerate();
 
