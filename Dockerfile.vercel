@@ -100,8 +100,19 @@ EXPOSE 80
 # tables and one died on duplicate pg_type. The script holds a
 # Postgres advisory lock (transaction-scoped, pooler-safe) across
 # migrate+seed so one instance migrates and the rest wait, then
-# skip already-ran migrations. The shell loop retries the whole
-# script a few times for a sleeping Neon / transient connect error.
+# skip already-ran migrations. Its fast path (migrations recorded
+# + seed present) exits in well under a second without booting
+# artisan.
+#
+# It runs in the BACKGROUND, never before the server: migrate+seed
+# against a cold Neon exceeded Vercel's 60s startup timeout, so the
+# server never bound $PORT and every request 500'd. The CMD starts
+# `php -S` immediately (binds within seconds) and a detached retry
+# loop runs migrate_locked.php alongside it, logging to stderr.
+# Trade-off: on a truly fresh DB the first requests may 500 until
+# the background migrate finishes; after that the fast path makes
+# every boot a no-op. The loop retries for ~10 minutes, which also
+# covers a sleeping Neon / lock held by another instance.
 CMD ["sh", "-c", "\
   export TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata; \
   if [ -z \"${APP_KEY:-}\" ]; then \
@@ -139,14 +150,18 @@ CMD ["sh", "-c", "\
   if [ \"$DB_CONNECTION\" = \"sqlite\" ]; then \
     touch database/database.sqlite; \
   fi; \
-  attempt=1; \
-  until php database/migrate_locked.php; do \
-    if [ \"$attempt\" -ge 3 ]; then \
-      echo 'ERROR: migrate/seed failed after 3 attempts; not starting server.' >&2; \
-      exit 1; \
-    fi; \
-    echo \"migrate/seed attempt $attempt failed; retrying...\" >&2; \
-    attempt=$((attempt + 1)); \
-    sleep 5; \
-  done; \
+  ( \
+    attempt=1; \
+    until php database/migrate_locked.php; do \
+      if [ \"$attempt\" -ge 12 ]; then \
+        echo '[migrate-bg] ERROR: migrate/seed failed after 12 attempts; server keeps running, DB may be incomplete.' >&2; \
+        break; \
+      fi; \
+      echo \"[migrate-bg] migrate/seed attempt $attempt failed; retrying in 10s...\" >&2; \
+      attempt=$((attempt + 1)); \
+      sleep 10; \
+    done; \
+    echo '[migrate-bg] migrate/seed finished.' >&2; \
+  ) & \
+  echo \"Starting server on 0.0.0.0:${PORT:-80} (migrate/seed in background)\" >&2; \
   exec php -S 0.0.0.0:${PORT:-80} -t public"]
