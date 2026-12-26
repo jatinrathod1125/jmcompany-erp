@@ -3,12 +3,22 @@
 namespace App\Support;
 
 /**
- * Single list of all 65 JM Company modules, grouped for the sidebar.
+ * Single list of all 67 JM Company modules, grouped for the sidebar.
  * 'route' set = module is built and clickable, null = coming soon badge.
  * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40, Phase 4 built 41-54, Phase 5 built 55-65. ALL 65 LIVE
+ * Modules 66-67 (Prescriptions, Expiry / Batch) are pharmacy-only:
+ * they sit in the full catalog below (landing / dashboard), and
+ * groupsFor() hides them for every other business type.
  */
 class Modules
 {
+    /** Business types the tenant sidebar knows how to tailor itself for. */
+    public const TYPES = ['bakery', 'cafe', 'restaurant', 'salon', 'kirana', 'pharmacy'];
+
+    /**
+     * Full, unfiltered catalog. Landing page and dashboard use this so
+     * they always show every module the platform offers.
+     */
     public static function groups(): array
     {
         // Static catalog rendered in the sidebar on every page.
@@ -17,7 +27,107 @@ class Modules
         // is versioned by content edits only via TTL, so bump
         // the suffix if a deploy must invalidate immediately.
         return \Illuminate\Support\Facades\Cache::remember(
-            'jm.modules.groups.v1', now()->addDay(), fn () => self::catalog());
+            'jm.modules.groups.v2', now()->addDay(), fn () => self::catalog());
+    }
+
+    /**
+     * Catalog tailored to one business type: food businesses
+     * (bakery / cafe / restaurant) keep everything except the
+     * pharmacy-only modules; salon, kirana and pharmacy drop the
+     * food-service modules that make no sense for them and get
+     * their own group / module names. Unknown or empty types fall
+     * back to the full catalog.
+     */
+    public static function groupsFor(?string $type): array
+    {
+        $type = strtolower(trim((string) $type));
+
+        if (! in_array($type, self::TYPES, true)) {
+            return self::groups();
+        }
+
+        // Module numbers hidden per type. 66-67 are pharmacy-only, so
+        // every other type hides them too (added below).
+        $hidden = [
+            // Food: full menu / tables / kitchen flow, nothing hidden.
+            'bakery' => [],
+            'cafe' => [],
+            'restaurant' => [],
+            // Salon: no dining tables, KOT, kitchen, recipes or QR menu.
+            'salon' => [14, 16, 18, 19, 20],
+            // Kirana (retail): no tables, KOT, kitchen, recipes or QR menu.
+            'kirana' => [14, 16, 18, 19, 20],
+            // Pharmacy: additionally no variants, add-ons, combos,
+            // takeaway or split bill.
+            'pharmacy' => [11, 12, 13, 14, 16, 18, 19, 20, 21, 23],
+        ][$type];
+
+        if ($type !== 'pharmacy') {
+            $hidden = array_merge($hidden, [66, 67]);
+        }
+
+        $groupRenames = [
+            'salon' => [
+                'Menu & Product' => 'Services & Products',
+                'POS & Orders' => 'POS & Appointments',
+            ],
+            'kirana' => [
+                'Menu & Product' => 'Products',
+                'POS & Orders' => 'POS & Sales',
+            ],
+            'pharmacy' => [
+                'Menu & Product' => 'Products',
+                'POS & Orders' => 'POS & Sales',
+            ],
+        ][$type] ?? [];
+
+        $moduleRenames = [
+            'salon' => [
+                10 => 'Products / Services',
+                11 => 'Variants (Duration)',
+                12 => 'Add-on Services',
+                13 => 'Packages',
+                15 => 'AI Service Import',
+                21 => 'Appointments',
+                22 => 'Service Orders',
+                56 => 'Service Report',
+            ],
+            'kirana' => [
+                10 => 'Products',
+                15 => 'AI Product Import',
+                21 => 'Pickup Orders',
+                22 => 'Home Delivery',
+            ],
+            'pharmacy' => [
+                10 => 'Products',
+                15 => 'AI Product Import',
+                22 => 'Home Delivery',
+            ],
+        ][$type] ?? [];
+
+        $groups = [];
+
+        foreach (self::groups() as $group => $modules) {
+            $modules = array_values(array_filter(
+                $modules,
+                fn ($module) => ! in_array($module['no'], $hidden, true)
+            ));
+
+            if ($modules === []) {
+                continue;
+            }
+
+            foreach ($modules as &$module) {
+                if (isset($moduleRenames[$module['no']])) {
+                    $module['name'] = $moduleRenames[$module['no']];
+                }
+            }
+            unset($module);
+
+            $groups[$groupRenames[$group] ?? $group] = $modules;
+        }
+
+        return $groups;
     }
 
     private static function catalog(): array
@@ -42,6 +152,12 @@ class Modules
                 ['no' => 14, 'name' => 'Recipes',           'route' => 'tenant.recipes.index', 'tenant' => true],
                 ['no' => 15, 'name' => 'AI Menu Import',    'route' => 'tenant.menu-import', 'tenant' => true],
                 ['no' => 16, 'name' => 'QR Menu',           'route' => 'tenant.qr-menu', 'tenant' => true],
+            ],
+            // Pharmacy-only: groupsFor() drops this whole group for
+            // every business type except pharmacy.
+            'Pharmacy' => [
+                ['no' => 66, 'name' => 'Prescriptions',     'route' => 'tenant.prescriptions.index', 'tenant' => true],
+                ['no' => 67, 'name' => 'Expiry / Batch',    'route' => 'tenant.batches.index', 'tenant' => true],
             ],
             'POS & Orders' => [
                 ['no' => 17, 'name' => 'Billing Counter',   'route' => 'tenant.pos', 'tenant' => true],

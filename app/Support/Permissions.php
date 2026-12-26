@@ -8,7 +8,8 @@ namespace App\Support;
  * Owner   : everything.
  * Manager : day-to-day running, but NOT subscription, backup,
  *           payroll payment, or changing business settings.
- * Cashier : billing counter, orders, invoices, payments, customer view.
+ * Cashier : billing counter, orders, invoices, payments, customer
+ *           view, pharmacy counter (prescriptions + batches).
  * Kitchen : kitchen display + KOT tickets only.
  *
  * Routes use the `permission:` middleware, the sidebar hides modules
@@ -77,6 +78,10 @@ class Permissions
                 'suppliers.manage' => 'Suppliers',
                 'purchases.manage' => 'Purchase orders & goods received',
             ],
+            'Pharmacy' => [
+                'pharmacy.view' => 'View prescriptions, batches & expiry alerts',
+                'pharmacy.manage' => 'Add prescriptions, update status, manage batches',
+            ],
             'Staff / HR' => [
                 'hr.view' => 'View staff list, attendance, shifts, performance',
                 'hr.manage' => 'Mark attendance, shifts, salary, advances',
@@ -131,6 +136,10 @@ class Permissions
                 'payments.view', 'payments.manage', 'dayclose.manage',
                 'invoices.view', 'invoices.manage', 'dues.view',
                 'customers.view',
+                // pharmacy counter: cashier takes prescriptions,
+                // dispenses and records batches (manager gets both
+                // via the full catalogue, kitchen gets neither)
+                'pharmacy.view', 'pharmacy.manage',
                 'notifications.view',
             ],
             'kitchen' => [
@@ -202,6 +211,10 @@ class Permissions
             'tenant.low-stock' => 'inventory.view',
             'tenant.suppliers.index' => 'suppliers.manage',
             'tenant.purchases.index' => 'purchases.manage',
+            'tenant.prescriptions.index' => 'pharmacy.view',
+            'tenant.prescriptions.create' => 'pharmacy.manage',
+            'tenant.prescriptions.show' => 'pharmacy.view',
+            'tenant.batches.index' => 'pharmacy.view',
             'tenant.wastage' => 'inventory.manage',
             'tenant.transfers' => 'inventory.manage',
             'tenant.barcode' => 'inventory.manage',
