@@ -10,16 +10,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('sales_summaries', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
-            $table->date('date');
-            $table->decimal('amount', 12, 2)->default(0);
-            $table->unsignedInteger('orders')->default(0);
-            $table->timestamps();
+        if (! Schema::hasTable('sales_summaries')) {
+            Schema::create('sales_summaries', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
+                $table->date('date');
+                $table->decimal('amount', 12, 2)->default(0);
+                $table->unsignedInteger('orders')->default(0);
+                $table->timestamps();
 
-            $table->unique(['tenant_id', 'date']);
-        });
+                $table->unique(['tenant_id', 'date']);
+            });
+        }
     }
 
     public function down(): void

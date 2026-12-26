@@ -8,16 +8,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('plans', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->unsignedInteger('price')->default(0); // per month, in rupees
-            $table->unsignedInteger('max_users')->default(2);
-            $table->unsignedInteger('max_products')->default(100);
-            $table->json('features')->nullable();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('plans')) {
+            Schema::create('plans', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('slug')->unique();
+                $table->unsignedInteger('price')->default(0); // per month, in rupees
+                $table->unsignedInteger('max_users')->default(2);
+                $table->unsignedInteger('max_products')->default(100);
+                $table->json('features')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void
