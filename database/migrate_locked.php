@@ -26,6 +26,10 @@
  *
  * Non-Postgres (local SQLite demo) has no shared database to race
  * on, so it just runs migrate+seed with the same retries.
+ *
+ * This script is launched in the background by the Dockerfile CMD
+ * (the web server binds $PORT first), so nothing here is on the
+ * startup-timeout clock; the CMD retry loop re-runs it on failure.
  */
 
 // Two-int32 advisory lock key, unique to this app's boot migration.
@@ -217,11 +221,11 @@ if ($state['migrations_complete'] && ! $state['seed_needed']) {
 logLine('Migrations complete: '.($state['migrations_complete'] ? 'yes' : 'no')
     .'; seed needed: '.($state['seed_needed'] ? 'yes' : 'no').'.');
 
-// Wait for the lock instead of racing. Bounded below Vercel's 60s
-// startup timeout: a waiter that cannot get the lock in time fails
-// boot, the platform retries it, and by then the holder has usually
-// finished so the retry takes the fast path above.
-$timeoutSeconds = (int) (getenv('MIGRATE_LOCK_TIMEOUT') ?: 45);
+// Wait for the lock instead of racing. This runs in the background
+// (server already bound), so the wait can outlast a slow first
+// migrate+seed; if it still times out, the CMD loop retries and
+// the fast path above usually short-circuits.
+$timeoutSeconds = (int) (getenv('MIGRATE_LOCK_TIMEOUT') ?: 120);
 $deadline = time() + $timeoutSeconds;
 $locked = false;
 
