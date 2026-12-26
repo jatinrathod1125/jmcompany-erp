@@ -108,12 +108,13 @@
                 @csrf
                 <button class="btn-secondary w-full !py-2.5">
                     @include('partials.icon', ['name' => 'store', 'class' => 'h-4 w-4 text-indigo-600'])
-                    One-click Demo — Sweet Bakery
+                    One-click Demo — Tea Post Cafe
                 </button>
             </form>
 
             <p class="mt-6 rounded-lg bg-slate-50 px-3.5 py-2.5 text-center text-[12.5px] leading-relaxed text-slate-500 ring-1 ring-inset ring-slate-200">
-                Demo: <span class="font-medium text-slate-700">demo@jmcompany.in / password</span><br>
+                Demo cafe: <span class="font-medium text-slate-700">cafe@jmcompany.in / password</span><br>
+                Demo salon: <span class="font-medium text-slate-700">salon@jmcompany.in / password</span><br>
                 Admin: <span class="font-medium text-slate-700">admin@jmcompany.in / password</span>
             </p>
         </div>

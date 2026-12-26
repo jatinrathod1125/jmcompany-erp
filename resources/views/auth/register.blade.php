@@ -86,7 +86,7 @@
                     <div>
                         <label class="label" for="business_name">Business name</label>
                         <input id="business_name" name="business_name" value="{{ old('business_name') }}" required
-                               autocomplete="organization" class="input !py-2.5" placeholder="Sweet Bakery">
+                               autocomplete="organization" class="input !py-2.5" placeholder="Tea Post Cafe">
                         @error('business_name') <p class="mt-1.5 text-[13px] text-rose-600">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -108,7 +108,7 @@
                         <span class="shrink-0 bg-slate-50 py-2.5 pl-3 pr-1 font-mono text-[13px] text-slate-400">jmcompany/</span>
                         <input id="slug" name="slug" x-model="slug" required pattern="[a-z0-9\-]+"
                                class="min-w-0 flex-1 px-1 py-2.5 font-mono text-sm text-slate-900 outline-none placeholder:text-slate-400"
-                               placeholder="sweet-bakery">
+                               placeholder="tea-post-cafe">
                     </div>
                     <p class="mt-1.5 text-[12.5px] text-slate-400">
                         Small letters, numbers and dash only. Your workspace will open at
