@@ -52,5 +52,10 @@ class DatabaseSeeder extends Seeder
         // Demo reset v2: deletes the old six demo tenants and seeds
         // exactly two - Tea Post Cafe + JM Salon (see DemoV2Seeder).
         (new DemoV2Seeder)->run($plans);
+
+        // Pharmacy samples: no-op for the cafe/salon demo tenants;
+        // seeds prescriptions + batches only for a pharmacy tenant
+        // that has no pharmacy data yet (idempotent).
+        (new PharmacySampleSeeder)->run();
     }
 }
