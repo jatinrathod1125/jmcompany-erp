@@ -9,6 +9,8 @@
         <input type="date" name="to" value="{{ $to->toDateString() }}" class="input min-h-[44px]">
     </div>
     <button class="btn-primary min-h-[44px]">Apply</button>
+    @error('from') <p class="w-full text-[13px] text-rose-600">{{ $message }}</p> @enderror
+    @error('to') <p class="w-full text-[13px] text-rose-600">{{ $message }}</p> @enderror
     <div class="flex gap-2 ml-auto">
         @foreach([7 => '7 days', 30 => '30 days', 90 => '90 days'] as $days => $label)
             <a href="?from={{ now()->subDays($days - 1)->toDateString() }}&to={{ now()->toDateString() }}"
