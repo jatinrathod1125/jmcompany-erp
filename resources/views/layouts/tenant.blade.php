@@ -7,12 +7,13 @@
     <title>@yield('title', 'Dashboard') — {{ $tenant->name }} | JM Company</title>
     <link rel="icon" href="{{ $tenant->logo_url ?: asset('images/logo.webp') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tenant-theme')
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @stack('head')
 </head>
-<body class="font-sans bg-slate-50 text-slate-900 antialiased" x-data="{ sidebar: false }" @open-sidebar.window="sidebar = true">
+<body class="tenant-themed font-sans bg-slate-50 text-slate-900 antialiased" x-data="{ sidebar: false }" @open-sidebar.window="sidebar = true">
     @if(session('success'))
         <div id="flash-data" data-type="success" data-message="{{ session('success') }}"></div>
     @elseif(session('error'))
