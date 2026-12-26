@@ -102,6 +102,40 @@ class Tenant extends Model
         return asset('storage/' . $this->logo);
     }
 
+    // theme_color is user input — only ever emit a validated hex value
+    // into CSS, anything else falls back to the JM indigo accent
+    public function themeColor(): string
+    {
+        $color = strtolower(trim((string) $this->theme_color));
+        if (preg_match('/^#([0-9a-f]{3})$/', $color, $m)) {
+            $color = '#' . $m[1][0] . $m[1][0] . $m[1][1] . $m[1][1] . $m[1][2] . $m[1][2];
+        }
+
+        return preg_match('/^#[0-9a-f]{6}$/', $color) ? $color : '#4f46e5';
+    }
+
+    // CSS custom properties for the tenant accent + derived shades,
+    // consumed by the .tenant-themed overrides in resources/css/app.css
+    public function themeCssVars(): string
+    {
+        [$r, $g, $b] = sscanf($this->themeColor(), '#%02x%02x%02x');
+        $mix = function (int $target, float $amount) use ($r, $g, $b): string {
+            $channel = fn (int $c) => (int) round($c + ($target - $c) * $amount);
+
+            return sprintf('#%02x%02x%02x', $channel($r), $channel($g), $channel($b));
+        };
+
+        return implode(';', [
+            '--accent:' . $this->themeColor(),
+            '--accent-hover:' . $mix(0, 0.14),      // indigo-700-ish
+            '--accent-strong:' . $mix(0, 0.26),     // indigo-800-ish text
+            '--accent-soft:' . $mix(255, 0.92),     // indigo-50-ish tint
+            '--accent-soft-2:' . $mix(255, 0.82),   // indigo-100/200-ish
+            '--accent-mid:' . $mix(255, 0.35),      // indigo-300/400-ish
+            "--accent-rgb:{$r} {$g} {$b}",
+        ]);
+    }
+
     public function getRouteKeyName()
     {
         return 'slug';
