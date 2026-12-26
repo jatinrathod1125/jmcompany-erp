@@ -15,7 +15,17 @@
   <ul class="mt-3 divide-y divide-slate-100">@forelse($transfers as $t)
    <li class="py-3 text-sm"><span class="font-semibold text-slate-900 tabular-nums">{{ $t->qty }} × {{ $t->product?->name }}</span>
    <span class="text-slate-500"> {{ $t->from_branch }} → {{ $t->to_branch }} · {{ $t->created_at->diffForHumans() }}</span>
-   <span class="ml-2 badge-green">{{ $t->status }}</span></li>
-  @empty<li class="py-4 text-slate-500 text-sm">No transfers yet.</li>@endforelse</ul></div>
+   <span class="ml-2 {{ $t->status === 'reversed' ? 'badge-red' : 'badge-green' }}">{{ $t->status }}</span>
+   @if($t->status !== 'reversed' && \Illuminate\Support\Facades\Route::has('tenant.transfers.destroy'))
+   <form method="POST" action="{{ route('tenant.transfers.destroy', [$tenant, $t]) }}" class="inline" onsubmit="return confirm('Reverse this transfer?')">@csrf @method('DELETE')
+    <button class="ml-2 text-[13px] font-semibold text-rose-600 hover:text-rose-700">Reverse</button></form>
+   @endif</li>
+  @empty<li class="py-4 text-slate-500 text-sm">No transfers yet.</li>@endforelse</ul>
+  @if(!empty($branchStocks) && $branchStocks->isNotEmpty())
+  <h3 class="section-title mt-6">Branch stock</h3>
+  <ul class="mt-3 divide-y divide-slate-100">
+   @foreach($branchStocks as $bs)<li class="py-3 text-sm"><span class="font-semibold text-slate-900">{{ $bs->branch }}</span>
+   <span class="text-slate-500"> · {{ $bs->product?->name }} · {{ $bs->qty }} {{ $bs->product?->unit }}</span></li>@endforeach
+  </ul>@endif</div>
 </div>
 @endsection
