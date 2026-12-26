@@ -124,8 +124,11 @@ function databaseState(PDO $pdo): array
             || (int) $pdo->query('SELECT count(*) FROM plans')->fetchColumn() === 0;
 
         if (! $seedNeeded && filter_var(getenv('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN)) {
-            // Both demo tenants must exist; an old DB with only the
-            // previous demo set therefore re-seeds (demo reset v2).
+            // Seed only while a demo tenant is missing. Once both
+            // tea-post-cafe and jm-salon exist the demo reset is
+            // done forever: extra real tenants (jm-pharmacy etc.)
+            // never make seed_needed true here, and DemoV2Seeder
+            // itself refuses to wipe when both demo slugs exist.
             $seedNeeded = ! $tables['tenants']
                 || (int) $pdo->query(
                     "SELECT count(DISTINCT slug) FROM tenants"
@@ -133,9 +136,11 @@ function databaseState(PDO $pdo): array
                 )->fetchColumn() < 2;
         }
         if (! $seedNeeded && filter_var(getenv('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN) && $tables['tenants']) {
-            // Pharmacy sample data: a pharmacy tenant with no
-            // prescriptions/batches yet needs one seed pass
-            // (PharmacySampleSeeder is idempotent after that).
+            // Pharmacy sample data (separate from demo reset): a
+            // pharmacy tenant with no prescriptions/batches yet
+            // needs one seed pass; PharmacySampleSeeder is
+            // idempotent and DemoV2Seeder will not wipe (both
+            // demo slugs already exist by this point).
             $hasRx = $pdo->query(
                 "SELECT to_regclass('public.prescriptions') IS NOT NULL"
             )->fetchColumn();
