@@ -24,12 +24,32 @@ class DatabaseSeeder extends Seeder
             $plan['slug'] => Plan::firstOrCreate(['slug' => $plan['slug']], $plan),
         ]);
 
+        // ---- demo gate ----
+        // Plans always seed (registration needs them). Demo tenants,
+        // demo users and phase demo data seed ONLY when SEED_DEMO=true
+        // exactly: a production install must never get known-password
+        // demo accounts. The live demo therefore needs SEED_DEMO=true
+        // set in the Vercel env vars (see README).
+        $seedDemo = filter_var(env('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN);
+
         // ---- super admin ----
-        User::firstOrCreate(
-            ['email' => 'admin@jmcompany.in'],
-            ['name' => 'JM Super Admin', 'password' => 'password',
-             'role' => 'owner', 'is_super_admin' => true]
-        );
+        // Seeded for the demo, or in production when the operator sets
+        // SUPER_ADMIN_PASSWORD (then re-seeding also rotates it to the
+        // env value). Without that env var the fallback password is
+        // demo-only and never seeded outside SEED_DEMO.
+        $superAdminPassword = env('SUPER_ADMIN_PASSWORD');
+        if ($seedDemo || $superAdminPassword) {
+            $admin = ['name' => 'JM Super Admin',
+                'password' => $superAdminPassword ?: 'password',
+                'role' => 'owner', 'is_super_admin' => true];
+            $superAdminPassword
+                ? User::updateOrCreate(['email' => 'admin@jmcompany.in'], $admin)
+                : User::firstOrCreate(['email' => 'admin@jmcompany.in'], $admin);
+        }
+
+        if (! $seedDemo) {
+            return;
+        }
 
         // ---- demo bakery tenant ----
         $bakery = Tenant::firstOrCreate(['slug' => 'sweet-bakery'], [
