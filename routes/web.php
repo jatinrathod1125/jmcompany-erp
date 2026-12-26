@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Tenant\AddonController;
+use App\Http\Controllers\Tenant\BatchController;
 use App\Http\Controllers\Tenant\CategoryController;
 use App\Http\Controllers\Tenant\ComboController;
 use App\Http\Controllers\Tenant\CouponController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Tenant\StorefrontController;
 use App\Http\Controllers\Tenant\KitchenController;
 use App\Http\Controllers\Tenant\MenuImportController;
 use App\Http\Controllers\Tenant\PosController;
+use App\Http\Controllers\Tenant\PrescriptionController;
 use App\Http\Controllers\Tenant\ProductController;
 use App\Http\Controllers\Tenant\QrMenuController;
 use App\Http\Controllers\Tenant\RecipeController;
@@ -227,6 +229,23 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
         Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
         Route::post('/purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->name('purchases.receive');
         Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
+    });
+
+    // ---- Pharmacy: prescriptions + product batches / expiry ----
+    // manage first: /prescriptions/create must win over the
+    // /prescriptions/{prescription} show wildcard below
+    Route::middleware('permission:pharmacy.manage')->group(function () {
+        Route::resource('prescriptions', PrescriptionController::class)
+            ->only(['create', 'store']);
+        Route::patch('/prescriptions/{prescription}/status',
+            [PrescriptionController::class, 'updateStatus'])->name('prescriptions.status');
+        Route::post('/batches', [BatchController::class, 'store'])->name('batches.store');
+        Route::delete('/batches/{batch}', [BatchController::class, 'destroy'])->name('batches.destroy');
+    });
+    Route::middleware('permission:pharmacy.view')->group(function () {
+        Route::resource('prescriptions', PrescriptionController::class)
+            ->only(['index', 'show']);
+        Route::get('/batches', [BatchController::class, 'index'])->name('batches.index');
     });
 
     // ---- Phase 4: Staff / HR (49-54) ----
