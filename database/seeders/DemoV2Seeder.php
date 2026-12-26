@@ -16,16 +16,23 @@ use Illuminate\Support\Facades\Schema;
  * workspaces - Tea Post Cafe and JM Salon.
  *
  * Safety: this only ever runs when SEED_DEMO=true (checked by
- * DatabaseSeeder before calling us), so a production install with
- * real customers never reaches the wipe. The wipe itself is also
- * one-shot by construction: it runs only while the tenant slugs
- * are not exactly [tea-post-cafe, jm-salon]; after the reset the
- * condition is false forever, so later cold starts just top up
- * idempotent demo rows and never delete anything again.
+ * DatabaseSeeder before calling us). The wipe is ONE-SHOT and
+ * scoped: it runs only when old demo tenants still exist AND the
+ * new demo pair is not both present. Once tea-post-cafe and
+ * jm-salon both exist, it NEVER wipes again - real tenants created
+ * afterwards (e.g. jm-pharmacy) are untouchable. Even when it does
+ * run, it deletes only rows belonging to the old demo tenants,
+ * never whole tables.
  */
 class DemoV2Seeder extends Seeder
 {
     public const SLUGS = ['tea-post-cafe', 'jm-salon'];
+
+    /** Pre-v2 demo tenants that the one-shot reset removes. */
+    public const OLD_SLUGS = [
+        'sweet-bakery', 'brew-cafe', 'glow-salon',
+        'spice-route', 'care-pharmacy', 'fresh-kirana',
+    ];
 
     /** @param  \Illuminate\Support\Collection  $plans  keyed by plan slug */
     public function run($plans = null): void
@@ -56,18 +63,46 @@ class DemoV2Seeder extends Seeder
 
     private function resetIfNeeded(): void
     {
-        $slugs = Tenant::orderBy('slug')->pluck('slug')->all();
-        $expected = self::SLUGS;
-        sort($expected);
-        if ($slugs === $expected) {
-            return; // already reset - never wipe again
+        $slugs = Tenant::pluck('slug')->all();
+
+        // Marker: once both new demo tenants exist the reset has
+        // already happened - never wipe again, whatever other
+        // (real) tenants have been created since.
+        if (count(array_intersect(self::SLUGS, $slugs)) === count(self::SLUGS)) {
+            return;
         }
 
-        DB::transaction(function () {
-            // child rows first (FK-safe even where cascade is absent);
-            // plans and the super admin are deliberately kept
+        // Only wipe when old demo tenants are actually present.
+        // A fresh DB (or one with only real tenants) deletes nothing.
+        $oldIds = Tenant::whereIn('slug', self::OLD_SLUGS)->pluck('id')->all();
+        if ($oldIds === []) {
+            return;
+        }
+
+        DB::transaction(function () use ($oldIds) {
+            // Scoped delete: only rows of the old demo tenants.
+            // Child tables without tenant_id go via their parents.
+            $orderIds = Schema::hasTable('orders')
+                ? DB::table('orders')->whereIn('tenant_id', $oldIds)->pluck('id')
+                : collect();
+            $comboIds = Schema::hasTable('combos')
+                ? DB::table('combos')->whereIn('tenant_id', $oldIds)->pluck('id')
+                : collect();
+            $poIds = Schema::hasTable('purchase_orders')
+                ? DB::table('purchase_orders')->whereIn('tenant_id', $oldIds)->pluck('id')
+                : collect();
+
             foreach ([
-                'order_items', 'combo_items', 'purchase_order_items',
+                ['order_items', 'order_id', $orderIds],
+                ['combo_items', 'combo_id', $comboIds],
+                ['purchase_order_items', 'purchase_order_id', $poIds],
+            ] as [$table, $fk, $ids]) {
+                if (Schema::hasTable($table) && Schema::hasColumn($table, $fk)) {
+                    DB::table($table)->whereIn($fk, $ids)->delete();
+                }
+            }
+
+            foreach ([
                 'credit_notes', 'payments', 'invoices', 'orders',
                 'loyalty_transactions', 'feedbacks', 'campaigns',
                 'day_closes', 'stock_movements', 'wastage_logs',
@@ -77,22 +112,24 @@ class DemoV2Seeder extends Seeder
                 'recipes', 'product_variants', 'combos', 'addons',
                 'coupons', 'dining_tables', 'products', 'categories',
                 'customers', 'app_notifications', 'activity_logs',
-                'sales_summaries',
+                'sales_summaries', 'prescriptions', 'product_batches',
             ] as $table) {
-                if (Schema::hasTable($table)) {
-                    DB::table($table)->delete();
+                if (Schema::hasTable($table) && Schema::hasColumn($table, 'tenant_id')) {
+                    DB::table($table)->whereIn('tenant_id', $oldIds)->delete();
                 }
             }
 
-            // every tenant user goes; super admin (tenant_id null) stays
-            $emails = User::whereNotNull('tenant_id')
+            // only the old demo tenants' users; super admin and
+            // every real tenant's users stay
+            $emails = User::whereIn('tenant_id', $oldIds)
                 ->where('is_super_admin', false)->pluck('email');
             if (Schema::hasTable('password_reset_tokens')) {
                 DB::table('password_reset_tokens')->whereIn('email', $emails)->delete();
             }
-            User::whereNotNull('tenant_id')->where('is_super_admin', false)->delete();
+            User::whereIn('tenant_id', $oldIds)
+                ->where('is_super_admin', false)->delete();
 
-            Tenant::query()->delete();
+            Tenant::whereIn('id', $oldIds)->delete();
         });
     }
 
