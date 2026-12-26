@@ -76,7 +76,7 @@
                         <tr class="transition hover:bg-slate-50 {{ $product->is_available ? '' : 'opacity-60' }}">
                             <td class="td">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"
+                                    <img loading="lazy" decoding="async" src="{{ $product->image_url }}" alt="{{ $product->name }}"
                                          class="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-slate-200">
                                     <div class="min-w-0">
                                         <p class="flex items-center gap-1.5 font-semibold text-slate-900">

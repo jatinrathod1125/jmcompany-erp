@@ -140,7 +140,7 @@
         <section class="card p-4 sm:p-5">
             <h3 class="section-title">Photo</h3>
             <div class="mt-3 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
-                <img id="img-preview" src="{{ $product?->image_url ?? '' }}" alt="Product photo"
+                <img loading="lazy" decoding="async" id="img-preview" src="{{ $product?->image_url ?? '' }}" alt="Product photo"
                      class="aspect-[4/3] w-full object-cover {{ $product ? '' : 'hidden' }}">
                 <div id="img-placeholder" class="{{ $product ? 'hidden' : '' }} grid aspect-[4/3] place-items-center text-slate-400">
                     <span class="text-center">
