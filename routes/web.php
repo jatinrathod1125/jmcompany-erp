@@ -31,6 +31,7 @@ use App\Http\Controllers\Tenant\SettingsController;
 use App\Http\Controllers\Tenant\SetupController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\SubscriptionController;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\Route;
 
 // ---- Module 1: landing page ----
@@ -299,3 +300,30 @@ Route::post('/{tenant}/feedback', [CrmController::class, 'storePublicFeedback'])
 
 // ---- Module 65: public storefront, order on WhatsApp, no login ----
 Route::get('/{tenant}/store', [StorefrontController::class, 'show'])->name('public.store');
+
+// ---- Tenant root: /{slug} (e.g. /jm-pharmacy) ----
+// People share/remember the short URL, so it must not 404: the tenant's
+// own staff (and super admin) go to their workspace, everyone else to
+// the public storefront. Defined LAST so single-segment app routes
+// (/login, /register, /admin, /dashboard, ...) always win, and the
+// where() constraint also excludes those reserved words plus anything
+// with a dot (favicon.ico, files) — only real slug shapes match.
+// Unknown slugs still 404; suspended tenants 404 via public.store.
+Route::get('/{tenant}', function (string $tenant) {
+    $model = Tenant::where('slug', $tenant)->first();
+
+    abort_if(! $model, 404, 'Business not found');
+
+    $user = auth()->user();
+
+    if ($user && ($user->is_super_admin || $user->tenant_id === $model->id)) {
+        // own tenant: homeUrl() handles setup wizard / kitchen landing;
+        // super admin visiting someone else's tenant: straight to dashboard
+        return $user->tenant_id === $model->id
+            ? redirect($user->homeUrl())
+            : redirect()->route('tenant.dashboard', $model);
+    }
+
+    return redirect()->route('public.store', $model);
+})->where('tenant', '(?!login$|register$|logout$|admin$|dashboard$|demo-login$|forgot-password$|reset-password$|email$)[a-z0-9-]+')
+    ->name('tenant.home');
