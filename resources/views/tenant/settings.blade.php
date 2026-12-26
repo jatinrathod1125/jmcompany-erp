@@ -42,7 +42,7 @@
                 <label class="label">Logo</label>
                 <input name="logo" type="file" accept="image/*" class="input">
                 @if($tenant->logo)
-                    <img src="{{ asset($tenant->logo) }}" class="h-12 mt-2 rounded-lg" alt="Current logo">
+                    <img src="{{ $tenant->logo_url }}" class="h-12 mt-2 rounded-lg" alt="Current logo">
                 @endif
             </div>
         </div>

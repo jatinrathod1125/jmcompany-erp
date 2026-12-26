@@ -12,32 +12,9 @@
     $weekDelta = $amounts->first() > 0 ? ($amounts->last() - $amounts->first()) / $amounts->first() * 100 : null;
     $avgBill = $todayOrders > 0 ? $todaySales / $todayOrders : 0;
 
-    // top products by revenue (last 30 days), photo from the product record
-    $topProducts = $tenant->orders()
-        ->whereNotIn('status', ['held', 'cancelled'])
-        ->where('created_at', '>=', now()->subDays(29)->startOfDay())
-        ->with('items.product')->latest()->take(200)->get()
-        ->flatMap->items
-        ->groupBy('name')
-        ->map(fn ($g) => [
-            'name' => $g->first()->name,
-            'qty' => $g->sum('qty'),
-            'revenue' => $g->sum('total'),
-            'image' => $g->first()->product?->image_url ?? \App\Support\ProductImages::for($g->first()->name),
-        ])
-        ->sortByDesc('revenue')->take(5)->values();
-    if ($topProducts->isEmpty()) {
-        $topProducts = $tenant->products()->latest()->take(5)->get()
-            ->map(fn ($p) => ['name' => $p->name, 'qty' => 0, 'revenue' => $p->price, 'image' => $p->image_url]);
-    }
+    // topProducts / lowStock / recentOrders are prepared (eager
+    // loaded) by DashboardController - no queries in the view.
     $maxTopRevenue = max(1, (float) $topProducts->max('revenue'));
-
-    $lowStock = $tenant->products()->whereNotNull('stock_qty')->get()
-        ->filter(fn ($p) => $p->stock_qty <= $p->low_stock_alert)
-        ->sortBy('stock_qty')->take(5)->values();
-
-    $recentOrders = $tenant->orders()->withCount('items')->with('customer')
-        ->latest()->take(8)->get();
     $statusBadges = [
         'completed' => 'badge-green', 'served' => 'badge-green', 'ready' => 'badge-indigo',
         'preparing' => 'badge-amber', 'pending' => 'badge-amber',
@@ -132,7 +109,7 @@
             <ul class="mt-3 space-y-3">
                 @forelse($topProducts as $product)
                     <li class="flex items-center gap-3">
-                        <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" loading="lazy"
+                        <img src="{{ $product['image'] }}" alt="{{ $product['name'] }}" loading="lazy" decoding="async"
                              class="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-slate-200">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-baseline justify-between gap-2">
@@ -148,7 +125,7 @@
                         </div>
                     </li>
                 @empty
-                    <li class="text-sm text-slate-500">No products yet.
+                    <li class="text-sm text-slate-500">No sales yet. Products you sell will rank here.
                         <a href="{{ route('tenant.products.create', $tenant) }}" class="font-medium text-indigo-600">Add one</a>
                     </li>
                 @endforelse
@@ -168,7 +145,7 @@
             <ul class="mt-3 space-y-2.5">
                 @forelse($lowStock as $product)
                     <li class="flex items-center gap-3">
-                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"
+                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy" decoding="async"
                              class="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-200">
                         <p class="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">{{ $product->name }}</p>
                         <span class="{{ $product->stock_qty <= 0 ? 'badge-red' : 'badge-amber' }} tabular-nums">

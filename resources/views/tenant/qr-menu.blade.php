@@ -15,7 +15,7 @@
         </p>
 
         <div class="mt-5 inline-block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ring-1 ring-slate-100">
-            <img src="{{ $qrImage }}" alt="QR code for {{ $tenant->name }} menu" class="h-64 w-64">
+            <img loading="lazy" decoding="async" src="{{ $qrImage }}" alt="QR code for {{ $tenant->name }} menu" class="h-64 w-64">
         </div>
 
         <p class="mt-4 font-bold text-slate-900">{{ $tenant->name }}</p>
