@@ -65,6 +65,7 @@ class Tenant extends Model
     public function stockMovements() { return $this->hasMany(StockMovement::class); }
     public function wastageLogs() { return $this->hasMany(WastageLog::class); }
     public function stockTransfers() { return $this->hasMany(StockTransfer::class); }
+    public function branchStocks() { return $this->hasMany(BranchStock::class); }
     public function attendances() { return $this->hasMany(Attendance::class); }
     public function shifts() { return $this->hasMany(Shift::class); }
     public function shiftAssignments() { return $this->hasMany(ShiftAssignment::class); }
@@ -83,6 +84,18 @@ class Tenant extends Model
             'show_gst' => $d['show_gst'] ?? true,
             'show_phone' => $d['show_phone'] ?? true,
         ];
+    }
+
+    // logo lives on the public disk (logos/...) and is served via
+    // asset('storage/...'); legacy uploads/logos/... values from
+    // before that change still resolve from public/ directly
+    public function getLogoUrlAttribute(): ?string
+    {
+        if (! $this->logo) return null;
+        if (str_starts_with($this->logo, 'http')) return $this->logo;
+        if (str_starts_with($this->logo, 'uploads/')) return asset($this->logo);
+
+        return asset('storage/' . $this->logo);
     }
 
     public function getRouteKeyName()

@@ -13,6 +13,7 @@ class Product extends Model
     public function category() { return $this->belongsTo(Category::class); }
     public function variants() { return $this->hasMany(ProductVariant::class); }
     public function recipe() { return $this->hasOne(Recipe::class); }
+    public function branchStocks() { return $this->hasMany(BranchStock::class); }
 
     public function getImageUrlAttribute(): ?string
     {

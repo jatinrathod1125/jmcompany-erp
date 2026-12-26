@@ -16,9 +16,11 @@ class Coupon extends Model
         if (! $this->is_active || $subtotal < $this->min_order) return 0;
         if ($this->valid_till && $this->valid_till->isPast()) return 0;
 
+        // a percent coupon can never take more than the whole bill,
+        // even if value was saved above 100
         $discount = $this->type === 'percent'
-            ? $subtotal * $this->value / 100
-            : $this->value;
+            ? $subtotal * min(max($this->value, 0), 100) / 100
+            : max($this->value, 0);
 
         if ($this->max_discount) $discount = min($discount, $this->max_discount);
 

@@ -10,6 +10,13 @@ class Plan extends Model
 
     protected $casts = ['features' => 'array'];
 
+    protected static function booted(): void
+    {
+        // Landing/subscription read plans through this cache key.
+        static::saved(fn () => \Illuminate\Support\Facades\Cache::forget('jm.plans.all'));
+        static::deleted(fn () => \Illuminate\Support\Facades\Cache::forget('jm.plans.all'));
+    }
+
     public function tenants()
     {
         return $this->hasMany(Tenant::class);
