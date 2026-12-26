@@ -19,7 +19,8 @@ class RegisterRequest extends FormRequest
             'business_name' => ['required', 'string', 'max:100'],
             'slug' => ['required', 'alpha_dash', 'min:3', 'max:40',
                 Rule::unique('tenants', 'slug'),
-                Rule::notIn(['login', 'register', 'admin', 'logout', 'up', 'dashboard', 'home'])],
+                Rule::notIn(['login', 'register', 'admin', 'logout', 'up', 'dashboard', 'home',
+                    'forgot-password', 'reset-password', 'email', 'demo-login'])],
             'business_type' => ['required', Rule::in(
                 ['bakery', 'cafe', 'restaurant', 'salon', 'kirana', 'pharmacy'])],
             'email' => ['required', 'email', Rule::unique('users', 'email')],
