@@ -22,7 +22,7 @@ class SetupRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:100'],
             'gst_number' => ['nullable', 'string', 'max:20'],
             'tax_percent' => ['nullable', 'numeric', 'min:0', 'max:50'],
-            'theme_color' => ['nullable', 'string', 'max:9'],
+            'theme_color' => ['nullable', 'string', 'regex:/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],
             'logo' => ['nullable', 'image', 'max:2048'],
         ];
     }
