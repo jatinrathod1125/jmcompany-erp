@@ -86,11 +86,14 @@
                            autocomplete="current-password" class="input !py-2.5" placeholder="Enter your password">
                     @error('password') <p class="mt-1.5 text-[13px] text-rose-600">{{ $message }}</p> @enderror
                 </div>
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
-                    <input type="checkbox" name="remember"
-                           class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600">
-                    Remember me on this device
-                </label>
+                <div class="flex items-center justify-between gap-3">
+                    <label class="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+                        <input type="checkbox" name="remember"
+                               class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600">
+                        Remember me
+                    </label>
+                    <a href="{{ route('password.request') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">Forgot password?</a>
+                </div>
                 <button class="btn-primary w-full !py-2.5">
                     Login to Dashboard
                     @include('partials.icon', ['name' => 'arrow', 'class' => 'h-4 w-4'])
