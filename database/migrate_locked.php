@@ -91,7 +91,8 @@ function expectedMigrations(): array
  * Fast state check (a few indexed PDO queries, no artisan boot):
  * are all migrations recorded, and is seeding still needed?
  * Seeding is needed only when plans are missing, or demo mode is on
- * and the demo tenant is missing, or a super-admin password is set
+ * and either demo tenant (tea-post-cafe / jm-salon) is missing,
+ * or a super-admin password is set
  * and that account is missing. Any doubt (missing table, query
  * error) reports work needed, so the safe slow path runs.
  *
@@ -123,10 +124,13 @@ function databaseState(PDO $pdo): array
             || (int) $pdo->query('SELECT count(*) FROM plans')->fetchColumn() === 0;
 
         if (! $seedNeeded && filter_var(getenv('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN)) {
+            // Both demo tenants must exist; an old DB with only the
+            // previous demo set therefore re-seeds (demo reset v2).
             $seedNeeded = ! $tables['tenants']
                 || (int) $pdo->query(
-                    "SELECT count(*) FROM tenants WHERE slug = 'sweet-bakery'"
-                )->fetchColumn() === 0;
+                    "SELECT count(DISTINCT slug) FROM tenants"
+                    ." WHERE slug IN ('tea-post-cafe', 'jm-salon')"
+                )->fetchColumn() < 2;
         }
         if (! $seedNeeded && getenv('SUPER_ADMIN_PASSWORD')) {
             $seedNeeded = ! $tables['users']
