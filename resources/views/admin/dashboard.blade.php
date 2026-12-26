@@ -13,7 +13,7 @@
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
             <a href="{{ route('landing') }}" class="flex min-w-0 items-center gap-2.5">
-                <img src="{{ asset('images/logo.webp') }}" class="h-9 w-9 rounded-lg object-cover" alt="JM Company">
+                <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" class="h-9 w-9 rounded-lg object-cover" alt="JM Company">
                 <span class="min-w-0">
                     <span class="block truncate text-[15px] font-bold leading-tight tracking-tight text-slate-900">JM Company Super Admin</span>
                     <span class="block text-[12px] leading-tight text-slate-500">Platform control center</span>
@@ -161,7 +161,7 @@
                                 <td class="td">
                                     <div class="flex min-w-0 items-center gap-3">
                                         @if($tenant->logo)
-                                            <img src="{{ asset('storage/' . $tenant->logo) }}" alt=""
+                                            <img loading="lazy" decoding="async" src="{{ $tenant->logo_url }}" alt=""
                                                  class="h-10 w-10 shrink-0 rounded-lg object-cover ring-1 ring-slate-200">
                                         @else
                                             <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-sm font-bold text-white"
