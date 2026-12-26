@@ -1,6 +1,22 @@
 @extends('layouts.tenant')
-@section('title', $product ? 'Edit Product' : 'Add Product')
-@section('heading', $product ? 'Edit Product' : 'Add Product')
+@php
+    $tenantType = strtolower(trim((string) $tenant->business_type));
+    $isSalon = $tenantType === 'salon';
+    $isPharmacy = $tenantType === 'pharmacy';
+    $isFood = in_array($tenantType, ['bakery', 'cafe', 'restaurant'], true);
+    $catalogLabel = $isSalon ? 'Products / Services' : 'Products';
+    $itemLabel = $isSalon ? 'service / product' : ($isPharmacy ? 'medicine / product' : 'product');
+    $itemTitle = $isSalon ? 'Service / Product' : 'Product';
+    // veg / non-veg and the QR-menu Featured toggle are food-menu
+    // controls; pharmacy and salon do not see them
+    $showFoodType = ! $isSalon && ! $isPharmacy;
+    $showFeatured = ! $isSalon && ! $isPharmacy;
+    $unavailableLabel = $isSalon ? 'Unavailable' : 'Sold out';
+    $namePlaceholder = $isSalon ? 'e.g. Haircut / Shampoo 200ml'
+        : ($isPharmacy ? 'e.g. Paracetamol 500mg' : 'e.g. Chocolate Cake 500g');
+@endphp
+@section('title', ($product ? 'Edit ' : 'Add ') . $itemTitle)
+@section('heading', ($product ? 'Edit ' : 'Add ') . $itemTitle)
 @section('content')
 
 {{-- header --}}
@@ -9,17 +25,21 @@
         <a href="{{ route('tenant.products.index', $tenant) }}"
            class="inline-flex items-center gap-1 text-[13px] font-medium text-slate-500 transition hover:text-slate-900">
             <span class="rotate-90">@include('partials.icon', ['name' => 'chevron', 'class' => 'h-3.5 w-3.5'])</span>
-            Products
+            {{ $catalogLabel }}
         </a>
-        <h2 class="page-title mt-1">{{ $product ? 'Edit product' : 'Add product' }}</h2>
+        <h2 class="page-title mt-1">{{ $product ? 'Edit ' . $itemLabel : 'Add ' . $itemLabel }}</h2>
         <p class="mt-1 text-sm text-slate-500">
-            {{ $product ? $product->name . ' · changes apply to POS, QR menu and storefront' : 'It will appear in POS, QR menu and your storefront' }}
+            @if($isFood)
+                {{ $product ? $product->name . ' · changes apply to POS, QR menu and storefront' : 'It will appear in POS, QR menu and your storefront' }}
+            @else
+                {{ $product ? $product->name . ' · changes apply to POS and storefront' : 'It will appear in POS and your storefront' }}
+            @endif
         </p>
     </div>
     @if($product)
         <span class="{{ $product->is_available ? 'badge-green' : 'badge-red' }}">
             <span class="h-1.5 w-1.5 rounded-full {{ $product->is_available ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-            {{ $product->is_available ? 'Available' : 'Sold out' }}
+            {{ $product->is_available ? 'Available' : $unavailableLabel }}
         </span>
     @endif
 </div>
@@ -45,11 +65,11 @@
             <h3 class="section-title">Basic details</h3>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
-                    <label class="label" for="name">Product name <span class="text-rose-500">*</span></label>
+                    <label class="label" for="name">{{ ucfirst($itemLabel) }} name <span class="text-rose-500">*</span></label>
                     <input id="name" name="name" required value="{{ old('name', $product?->name) }}"
-                           class="input" placeholder="e.g. Chocolate Cake 500g">
+                           class="input" placeholder="{{ $namePlaceholder }}">
                 </div>
-                <div>
+                <div class="{{ $showFoodType ? '' : 'sm:col-span-2' }}">
                     <label class="label" for="category_id">Category</label>
                     <select id="category_id" name="category_id" class="input">
                         <option value="">No category</option>
@@ -58,6 +78,7 @@
                         @endforeach
                     </select>
                 </div>
+                @if($showFoodType)
                 <div>
                     <span class="label">Food type</span>
                     <div class="flex flex-wrap gap-1.5">
@@ -72,10 +93,14 @@
                         @endforeach
                     </div>
                 </div>
+                @else
+                    {{-- food_type is required server-side; non-food items are N/A --}}
+                    <input type="hidden" name="food_type" value="na">
+                @endif
                 <div class="sm:col-span-2">
                     <label class="label" for="description">Description</label>
                     <textarea id="description" name="description" rows="3" maxlength="500" class="input"
-                              placeholder="Short line customers see on the QR menu and storefront">{{ old('description', $product?->description) }}</textarea>
+                              placeholder="Short line customers see on the {{ $isFood ? 'QR menu and storefront' : 'storefront' }}">{{ old('description', $product?->description) }}</textarea>
                 </div>
             </div>
         </section>
@@ -115,7 +140,9 @@
 
         <section class="card p-4 sm:p-5">
             <h3 class="section-title">Inventory</h3>
-            <p class="mt-0.5 text-[12.5px] text-slate-500">Leave stock blank if you do not track quantity for this item.</p>
+            <p class="mt-0.5 text-[12.5px] text-slate-500">
+                Leave stock blank if you do not track quantity for this item{{ $isSalon ? ' (services usually do not)' : '' }}.
+            </p>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
                     <label class="label" for="stock_qty">Stock quantity</label>
@@ -124,11 +151,18 @@
                 </div>
                 <div>
                     <label class="label" for="unit">Unit</label>
-                    <input id="unit" name="unit" value="{{ old('unit', $product?->unit ?? 'pc') }}"
-                           class="input" placeholder="pc / kg / plate" list="unit-suggestions">
+                    <input id="unit" name="unit" value="{{ old('unit', $product?->unit ?? ($isSalon ? 'session' : 'pc')) }}"
+                           class="input" placeholder="{{ $isSalon ? 'session / pc' : ($isPharmacy ? 'strip / box / pc' : 'pc / kg / plate') }}" list="unit-suggestions">
                     <datalist id="unit-suggestions">
-                        <option value="pc"></option><option value="plate"></option><option value="kg"></option>
-                        <option value="g"></option><option value="litre"></option><option value="box"></option>
+                        @if($isSalon)
+                            <option value="session"></option><option value="pc"></option><option value="box"></option>
+                        @elseif($isPharmacy)
+                            <option value="strip"></option><option value="box"></option><option value="pc"></option>
+                            <option value="bottle"></option><option value="tube"></option>
+                        @else
+                            <option value="pc"></option><option value="plate"></option><option value="kg"></option>
+                            <option value="g"></option><option value="litre"></option><option value="box"></option>
+                        @endif
                     </datalist>
                 </div>
             </div>
@@ -140,7 +174,7 @@
         <section class="card p-4 sm:p-5">
             <h3 class="section-title">Photo</h3>
             <div class="mt-3 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
-                <img loading="lazy" decoding="async" id="img-preview" src="{{ $product?->image_url ?? '' }}" alt="Product photo"
+                <img loading="lazy" decoding="async" id="img-preview" src="{{ $product?->image_url ?? '' }}" alt="{{ ucfirst($itemLabel) }} photo"
                      class="aspect-[4/3] w-full object-cover {{ $product ? '' : 'hidden' }}">
                 <div id="img-placeholder" class="{{ $product ? 'hidden' : '' }} grid aspect-[4/3] place-items-center text-slate-400">
                     <span class="text-center">
@@ -163,28 +197,34 @@
                 <label class="flex cursor-pointer items-center justify-between gap-3 py-3">
                     <span>
                         <span class="block text-sm font-medium text-slate-900">Available for sale</span>
-                        <span class="block text-[12.5px] text-slate-500">Off means sold out everywhere</span>
+                        <span class="block text-[12.5px] text-slate-500">Off means {{ strtolower($unavailableLabel) }} everywhere</span>
                     </span>
                     <input type="checkbox" name="is_available" value="1" class="peer sr-only"
                            @checked(old('is_available', $product?->is_available ?? true))>
                     <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-200 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-indigo-600 peer-checked:after:translate-x-5"></span>
                 </label>
+                @if($showFeatured)
                 <label class="flex cursor-pointer items-center justify-between gap-3 py-3">
                     <span>
                         <span class="block text-sm font-medium text-slate-900">Featured</span>
-                        <span class="block text-[12.5px] text-slate-500">Highlighted on the QR menu</span>
+                        <span class="block text-[12.5px] text-slate-500">Highlighted on the {{ $isFood ? 'QR menu' : 'storefront' }}</span>
                     </span>
                     <input type="checkbox" name="is_featured" value="1" class="peer sr-only"
                            @checked(old('is_featured', $product?->is_featured))>
                     <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-200 transition after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-indigo-600 peer-checked:after:translate-x-5"></span>
                 </label>
+                @elseif($product?->is_featured)
+                    {{-- toggle hidden for pharmacy / salon; keep the stored
+                         value instead of silently un-featuring on save --}}
+                    <input type="hidden" name="is_featured" value="1">
+                @endif
             </div>
         </section>
 
         <div class="card p-4 sm:p-5">
             <button class="btn-primary w-full">
                 @include('partials.icon', ['name' => 'check', 'class' => 'h-4 w-4'])
-                {{ $product ? 'Save changes' : 'Add product' }}
+                {{ $product ? 'Save changes' : 'Add ' . $itemLabel }}
             </button>
             <a href="{{ route('tenant.products.index', $tenant) }}" class="btn-secondary mt-2 w-full">Cancel</a>
         </div>

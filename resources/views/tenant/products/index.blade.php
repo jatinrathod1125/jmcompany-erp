@@ -1,24 +1,37 @@
 @extends('layouts.tenant')
-@section('title', 'Products')
-@section('heading', 'Products')
+@php
+    $tenantType = strtolower(trim((string) $tenant->business_type));
+    $isSalon = $tenantType === 'salon';
+    $isPharmacy = $tenantType === 'pharmacy';
+    $isFood = in_array($tenantType, ['bakery', 'cafe', 'restaurant'], true);
+    $catalogLabel = $isSalon ? 'Products / Services' : 'Products';
+    $itemLabel = $isSalon ? 'service / product' : ($isPharmacy ? 'medicine / product' : 'product');
+    $aiImportLabel = $isSalon ? 'AI Service Import' : ($isFood ? 'AI Menu Import' : 'AI Product Import');
+    // veg dot and recipes are food-only; pharmacy / salon never see them
+    $showFoodType = ! $isSalon && ! $isPharmacy;
+    $unavailableLabel = $isSalon ? 'Unavailable' : 'Sold out';
+@endphp
+@section('title', $catalogLabel)
+@section('heading', $catalogLabel)
 @section('content')
 
 {{-- header actions --}}
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-        <h2 class="page-title">Products</h2>
+        <h2 class="page-title">{{ $catalogLabel }}</h2>
         <p class="mt-1 text-sm text-slate-500">
-            {{ number_format($products->total()) }} item{{ $products->total() == 1 ? '' : 's' }} on your menu · shown in POS, QR menu and storefront
+            {{ number_format($products->total()) }} item{{ $products->total() == 1 ? '' : 's' }}
+            {{ $isFood ? 'on your menu · shown in POS, QR menu and storefront' : 'in your catalogue · shown in POS and storefront' }}
         </p>
     </div>
     <div class="flex gap-2">
         <a href="{{ route('tenant.menu-import', $tenant) }}" class="btn-secondary">
             @include('partials.icon', ['name' => 'sparkles', 'class' => 'h-4 w-4'])
-            AI import
+            {{ $aiImportLabel }}
         </a>
         <a href="{{ route('tenant.products.create', $tenant) }}" class="btn-primary">
             @include('partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4'])
-            Add product
+            Add {{ $itemLabel }}
         </a>
     </div>
 </div>
@@ -30,7 +43,7 @@
             @include('partials.icon', ['name' => 'search', 'class' => 'h-4 w-4'])
         </span>
         <input id="product-search" name="search" value="{{ request('search') }}" autocomplete="off"
-               class="input !pl-9" placeholder="Search by product name…">
+               class="input !pl-9" placeholder="Search by {{ $itemLabel }} name…">
     </div>
     <select id="product-category" name="category" class="input !w-auto min-w-[180px]">
         <option value="">All categories</option>
@@ -52,7 +65,7 @@
             <table class="w-full min-w-[860px]">
                 <thead>
                     <tr>
-                        <th class="th">Product</th>
+                        <th class="th">{{ $isSalon ? 'Service / Product' : 'Product' }}</th>
                         <th class="th">Category</th>
                         <th class="th !text-right">Price</th>
                         <th class="th w-44">Stock</th>
@@ -80,9 +93,11 @@
                                          class="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-slate-200">
                                     <div class="min-w-0">
                                         <p class="flex items-center gap-1.5 font-semibold text-slate-900">
+                                            @if($showFoodType)
                                             <span class="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[3px] border {{ explode(' ', $foodDot)[0] }}" title="{{ str_replace('_', '-', $product->food_type) }}">
                                                 <span class="h-1.5 w-1.5 rounded-full {{ explode(' ', $foodDot)[1] }}"></span>
                                             </span>
+                                            @endif
                                             <span class="truncate">{{ $product->name }}</span>
                                             @if($product->is_featured)<span class="badge-indigo shrink-0">Featured</span>@endif
                                         </p>
@@ -129,17 +144,20 @@
                                 <button type="button"
                                         class="toggle-available {{ $product->is_available ? 'badge-green' : 'badge-red' }} cursor-pointer transition hover:opacity-80 disabled:opacity-50"
                                         data-url="{{ route('tenant.products.toggle', [$tenant, $product]) }}"
+                                        data-unavailable-label="{{ $unavailableLabel }}"
                                         title="Click to toggle availability">
                                     <span class="h-1.5 w-1.5 rounded-full {{ $product->is_available ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                                    <span class="toggle-label">{{ $product->is_available ? 'Available' : 'Sold out' }}</span>
+                                    <span class="toggle-label">{{ $product->is_available ? 'Available' : $unavailableLabel }}</span>
                                 </button>
                             </td>
                             <td class="td">
                                 <div class="flex items-center justify-end gap-1 text-sm font-medium">
                                     <a href="{{ route('tenant.products.edit', [$tenant, $product]) }}"
                                        class="rounded-md px-2 py-1 text-indigo-600 transition hover:bg-indigo-50">Edit</a>
+                                    @if($isFood)
                                     <a href="{{ route('tenant.recipes.edit', [$tenant, $product]) }}"
                                        class="rounded-md px-2 py-1 text-slate-600 transition hover:bg-slate-100">Recipe</a>
+                                    @endif
                                     <form method="POST" action="{{ route('tenant.products.destroy', [$tenant, $product]) }}"
                                           onsubmit="return confirm('Delete {{ addslashes($product->name) }}?')">
                                         @csrf @method('DELETE')
@@ -155,17 +173,21 @@
                                     @include('partials.icon', ['name' => 'cube', 'class' => 'h-5 w-5'])
                                 </span>
                                 <p class="mt-3 font-medium text-slate-900">
-                                    {{ request('search') || request('category') ? 'No products match your filters' : 'No products yet' }}
+                                    {{ request('search') || request('category')
+                                        ? 'No ' . strtolower($catalogLabel) . ' match your filters'
+                                        : 'No ' . strtolower($catalogLabel) . ' yet' }}
                                 </p>
-                                <p class="mt-0.5 text-[13px] text-slate-500">Add items manually, or import your full menu with AI in one go.</p>
+                                <p class="mt-0.5 text-[13px] text-slate-500">
+                                    Add items manually, or import your full {{ $isFood ? 'menu' : 'catalogue' }} with AI in one go.
+                                </p>
                                 <div class="mt-4 flex justify-center gap-2">
                                     <a href="{{ route('tenant.menu-import', $tenant) }}" class="btn-secondary !py-1.5 text-[13px]">
                                         @include('partials.icon', ['name' => 'sparkles', 'class' => 'h-4 w-4'])
-                                        AI menu import
+                                        {{ $aiImportLabel }}
                                     </a>
                                     <a href="{{ route('tenant.products.create', $tenant) }}" class="btn-primary !py-1.5 text-[13px]">
                                         @include('partials.icon', ['name' => 'plus', 'class' => 'h-4 w-4'])
-                                        Add product
+                                        Add {{ $itemLabel }}
                                     </a>
                                 </div>
                             </td>
@@ -194,7 +216,7 @@
         $.post(btn.data('url'), { _token: $('meta[name=csrf-token]').attr('content') }, function (res) {
             btn.removeClass('badge-green badge-red')
                .addClass(res.available ? 'badge-green' : 'badge-red')
-               .find('.toggle-label').text(res.available ? 'Available' : 'Sold out');
+               .find('.toggle-label').text(res.available ? 'Available' : (btn.data('unavailable-label') || 'Sold out'));
             btn.find('span').first()
                .removeClass('bg-emerald-500 bg-rose-500')
                .addClass(res.available ? 'bg-emerald-500' : 'bg-rose-500');
