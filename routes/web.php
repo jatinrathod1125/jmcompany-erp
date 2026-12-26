@@ -43,7 +43,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/demo-login', [AuthController::class, 'demoLogin'])->name('demo.login');
+    Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'forgot'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update');
 });
+// signed email-verification link (optional, never blocks login)
+Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
+    ->middleware('signed')->name('verification.verify');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // generic /dashboard sends each user to their own workspace
@@ -118,6 +125,7 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
     Route::middleware('permission:pos.use')->group(function () {
         Route::get('/pos', [PosController::class, 'index'])->name('pos');
         Route::post('/pos/orders', [PosController::class, 'store'])->name('pos.store');
+        Route::post('/pos/orders/{order}/resume', [PosController::class, 'resumeHeld'])->name('pos.resume');
     });
     Route::middleware('permission:orders.view')->group(function () {
         Route::get('/orders', [PosController::class, 'orders'])->name('orders');
@@ -206,6 +214,7 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
         Route::post('/wastage', [InventoryController::class, 'storeWastage'])->name('wastage.store');
         Route::get('/stock-transfers', [InventoryController::class, 'transfers'])->name('transfers');
         Route::post('/stock-transfers', [InventoryController::class, 'storeTransfer'])->name('transfers.store');
+        Route::delete('/stock-transfers/{transfer}', [InventoryController::class, 'destroyTransfer'])->name('transfers.destroy');
         Route::get('/barcode', [InventoryController::class, 'barcode'])->name('barcode');
     });
     Route::resource('suppliers', SupplierController::class)->only(['index','store','update','destroy'])
