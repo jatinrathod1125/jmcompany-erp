@@ -9,6 +9,7 @@ use Illuminate\Database\Seeder;
  * Phase 3 demo data: customers, invoices, payments, dues, feedback.
  * Count-checked everywhere, so cold-start re-seed never duplicates.
  */
+/** DEPRECATED demo v2: superseded by DemoV2Seeder, not called by DatabaseSeeder. */
 class Phase3Seeder extends Seeder
 {
     public function run(): void
@@ -18,7 +19,7 @@ class Phase3Seeder extends Seeder
         }
 
         // rich invoice/payment story for the main demo tenants
-        foreach (['sweet-bakery', 'spice-route', 'brew-cafe'] as $slug) {
+        foreach (['tea-post-cafe', 'jm-salon'] as $slug) {
             if ($tenant = Tenant::where('slug', $slug)->first()) {
                 $this->seedInvoicesAndPayments($tenant);
                 $this->seedFeedbackAndCampaign($tenant);

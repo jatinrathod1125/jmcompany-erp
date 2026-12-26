@@ -10,6 +10,7 @@ use Illuminate\Database\Seeder;
  * Everything is firstOrCreate / count-checked, so re-running the
  * seeder on every cold start never duplicates rows.
  */
+/** DEPRECATED demo v2: superseded by DemoV2Seeder, not called by DatabaseSeeder. */
 class Phase2Seeder extends Seeder
 {
     public function run(): void
@@ -20,7 +21,7 @@ class Phase2Seeder extends Seeder
         }
 
         // live kitchen board only for the main demo bakery + restaurant
-        foreach (['sweet-bakery', 'spice-route'] as $slug) {
+        foreach (['tea-post-cafe', 'jm-salon'] as $slug) {
             if ($tenant = Tenant::where('slug', $slug)->first()) {
                 $this->seedOrders($tenant);
             }
@@ -92,7 +93,7 @@ class Phase2Seeder extends Seeder
         }
 
         // variants + add-ons + combo + recipe for the bakery demo
-        if ($tenant->slug === 'sweet-bakery') {
+        if ($tenant->slug === 'tea-post-cafe') {
             $cake = $tenant->products()->where('name', 'Chocolate Truffle Cake')->first();
             if ($cake && $cake->variants()->count() === 0) {
                 $cake->variants()->createMany([

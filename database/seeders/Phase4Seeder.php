@@ -23,11 +23,16 @@ class Phase4Seeder extends Seeder
             }
             $products->first()?->update(['stock_qty' => 3]); // one low-stock alert demo
 
-            $suppliers = collect([
-                ['name' => 'Shree Traders', 'contact_person' => 'Kiran Patel', 'phone' => '9879001122', 'gst_number' => '24AAKCS1234F1Z5', 'address' => 'GIDC, Morbi'],
+            $supplierRows = $tenant->business_type === 'salon' ? [
+                ['name' => 'Glow Beauty Supplies', 'contact_person' => 'Kiran Patel', 'phone' => '9879001122', 'gst_number' => '24AAKCS1234F1Z5', 'address' => 'GIDC, Morbi'],
+                ['name' => 'Lakme Salon Distributor', 'contact_person' => 'Ravi Shah', 'phone' => '9825003344', 'gst_number' => '24BBKCS5678F1Z6', 'address' => 'Market Yard, Rajkot'],
+                ['name' => 'Hair Care Wholesale', 'contact_person' => 'Meena Joshi', 'phone' => '9909005566', 'address' => 'Station Road, Morbi'],
+            ] : [
+                ['name' => 'Shree Tea Traders', 'contact_person' => 'Kiran Patel', 'phone' => '9879001122', 'gst_number' => '24AAKCS1234F1Z5', 'address' => 'GIDC, Morbi'],
                 ['name' => 'Fresh Daily Supplies', 'contact_person' => 'Ravi Shah', 'phone' => '9825003344', 'gst_number' => '24BBKCS5678F1Z6', 'address' => 'Market Yard, Rajkot'],
                 ['name' => 'Quality Foods Wholesale', 'contact_person' => 'Meena Joshi', 'phone' => '9909005566', 'address' => 'Station Road, Morbi'],
-            ])->map(fn ($s) => $tenant->suppliers()->create($s));
+            ];
+            $suppliers = collect($supplierRows)->map(fn ($s) => $tenant->suppliers()->create($s));
 
             // one received PO + one ordered PO
             foreach ([['received', 4], ['ordered', 0]] as $idx => [$status, $daysAgo]) {

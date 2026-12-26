@@ -14,7 +14,7 @@ class Phase5Seeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['sweet-bakery', 'spice-route', 'brew-cafe'] as $slug) {
+        foreach (['tea-post-cafe', 'jm-salon'] as $slug) {
             if ($tenant = Tenant::where('slug', $slug)->first()) {
                 $this->seedHistory($tenant);
             }
