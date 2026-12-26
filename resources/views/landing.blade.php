@@ -28,7 +28,7 @@
 <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur" x-data="{ open: false }">
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-            <img src="{{ asset('images/logo.webp') }}" alt="JM Company" class="h-9 w-9 rounded-lg object-cover">
+            <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" alt="JM Company" class="h-9 w-9 rounded-lg object-cover">
             <span class="text-[17px] font-bold tracking-tight text-slate-900">JM Company</span>
             <span class="badge-slate badge hidden xl:inline-flex">Smart Business ERP</span>
         </a>
@@ -111,7 +111,7 @@
             <div class="mt-9 flex items-center gap-3 border-t border-slate-100 pt-6">
                 <span class="flex -space-x-2">
                     @foreach(['bakery', 'cafe', 'restaurant', 'salon'] as $type)
-                        <img src="{{ \App\Support\ProductImages::cover($type) }}" alt=""
+                        <img loading="lazy" decoding="async" src="{{ \App\Support\ProductImages::cover($type) }}" alt=""
                              class="h-9 w-9 rounded-full object-cover ring-2 ring-white">
                     @endforeach
                 </span>
@@ -143,7 +143,7 @@
                     {{-- mini sidebar --}}
                     <div class="space-y-1 border-r border-slate-200 bg-white p-2.5 sm:p-3">
                         <div class="mb-2 flex items-center gap-2 px-1.5">
-                            <img src="{{ asset('images/logo.webp') }}" alt="" class="h-6 w-6 rounded-md object-cover">
+                            <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" alt="" class="h-6 w-6 rounded-md object-cover">
                             <span class="hidden text-[13px] font-bold text-slate-900 sm:block">Sweet Bakery</span>
                         </div>
                         @foreach([['home', 'Dashboard', true], ['cart', 'Billing POS', false], ['cube', 'Products', false], ['receipt', 'Invoices', false], ['users', 'Customers', false], ['chart', 'Reports', false], ['cog', 'Settings', false]] as [$icon, $label, $active])
@@ -177,7 +177,7 @@
                         </div>
 
                         <div class="card mt-3 overflow-hidden">
-                            <img src="{{ $cafePhoto }}" alt="Sweet Bakery cafe counter" class="h-24 w-full object-cover sm:h-28">
+                            <img loading="lazy" decoding="async" src="{{ $cafePhoto }}" alt="Sweet Bakery cafe counter" class="h-24 w-full object-cover sm:h-28">
                             <table class="w-full">
                                 <tbody>
                                     @foreach([['#1042', 'Truffle Cake 1kg', '₹650', 'Paid', 'badge-green'], ['#1041', 'Cold Coffee × 2', '₹360', 'UPI', 'badge-indigo'], ['#1040', 'Croissant × 4', '₹320', 'Paid', 'badge-green']] as [$no, $item, $amount, $status, $badge])
@@ -256,7 +256,7 @@
                 ['pharmacy', 'Pharmacy', 'Batches, expiry, GST billing'],
             ] as [$type, $label, $text])
                 <a href="{{ route('register') }}" class="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
-                    <img src="{{ \App\Support\ProductImages::cover($type) }}" alt="{{ $label }}"
+                    <img decoding="async" src="{{ \App\Support\ProductImages::cover($type) }}" alt="{{ $label }}"
                          class="h-24 w-full object-cover" loading="lazy">
                     <span class="block p-4">
                         <span class="flex items-center justify-between text-[15px] font-bold text-slate-900">
@@ -337,7 +337,7 @@
                     </div>
 
                     <div class="relative {{ $loop->odd ? '' : 'lg:order-1' }}">
-                        <img src="{{ $row['photo'] }}" alt="{{ $row['alt'] }}" loading="lazy"
+                        <img decoding="async" src="{{ $row['photo'] }}" alt="{{ $row['alt'] }}" loading="lazy"
                              onerror="this.onerror=null;this.src='{{ $cafePhoto }}'"
                              class="aspect-[4/3] w-full rounded-2xl object-cover shadow-lift ring-1 ring-slate-900/10">
                         <div class="card absolute bottom-4 left-4 flex items-center gap-3 !rounded-xl px-4 py-3 shadow-lift">
@@ -470,7 +470,7 @@
             @forelse($demoTenants as $tenant)
                 <article class="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
                     <div class="relative">
-                        <img src="{{ \App\Support\ProductImages::cover($tenant->business_type) }}"
+                        <img loading="lazy" decoding="async" src="{{ \App\Support\ProductImages::cover($tenant->business_type) }}"
                              alt="{{ $tenant->name }}" loading="lazy" class="h-36 w-full object-cover">
                         <span class="badge-green badge absolute left-3 top-3 bg-white/95">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Live workspace
@@ -639,7 +639,7 @@
                     </div>
                     <p class="mt-4 text-[13px] text-slate-400">No card needed · 14-day Growth trial · Demo: demo@jmcompany.in</p>
                 </div>
-                <img src="{{ $cafePhoto }}" alt="Cafe ready to open" loading="lazy"
+                <img decoding="async" src="{{ $cafePhoto }}" alt="Cafe ready to open" loading="lazy"
                      class="hidden h-full min-h-[320px] w-full object-cover lg:block">
             </div>
         </div>
@@ -652,7 +652,7 @@
         <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div>
                 <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-                    <img src="{{ asset('images/logo.webp') }}" class="h-9 w-9 rounded-lg object-cover" alt="JM Company">
+                    <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" class="h-9 w-9 rounded-lg object-cover" alt="JM Company">
                     <span class="text-[17px] font-bold tracking-tight text-white">JM Company</span>
                 </a>
                 <p class="mt-4 max-w-xs text-sm leading-relaxed">
