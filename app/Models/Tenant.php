@@ -93,7 +93,7 @@ class Tenant extends Model
     {
         if (! $this->logo) return null;
         if (str_starts_with($this->logo, 'http')) return $this->logo;
-        if (str_starts_with($this->logo, 'uploads/')) return asset($this->logo);
+        if (str_starts_with($this->logo, 'uploads/') || str_starts_with($this->logo, 'images/')) return asset($this->logo);
 
         return asset('storage/' . $this->logo);
     }
