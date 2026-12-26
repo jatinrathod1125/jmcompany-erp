@@ -73,6 +73,10 @@ class Tenant extends Model
     public function payrolls() { return $this->hasMany(Payroll::class); }
     // phase 5 relations
     public function appNotifications() { return $this->hasMany(AppNotification::class); }
+    // pharmacy relations
+    public function prescriptions() { return $this->hasMany(Prescription::class); }
+    public function prescriptionItems() { return $this->hasMany(PrescriptionItem::class); }
+    public function productBatches() { return $this->hasMany(ProductBatch::class); }
     // invoice design with sensible defaults (module 28)
     public function invoiceDesign(): array {
         $d = $this->settings['invoice'] ?? [];
