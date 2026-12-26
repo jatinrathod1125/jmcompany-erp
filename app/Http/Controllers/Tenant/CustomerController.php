@@ -6,10 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 // Modules 33-35, 39-40: customers, history, loyalty, birthdays, groups
 class CustomerController extends Controller
 {
+    // manual loyalty minting caps (points are future discount money)
+    public const MAX_MANUAL_MINT = 1000;
+    public const MAX_BALANCE = 100000;
+
     public function index(Request $request, Tenant $tenant)
     {
         $customers = $tenant->customers()
@@ -25,7 +31,9 @@ class CustomerController extends Controller
             'stats' => [
                 'total' => $tenant->customers()->count(),
                 'points' => $tenant->customers()->sum('loyalty_points'),
-                'due' => $tenant->invoices()->whereIn('status', ['unpaid', 'partial'])->get()->sum(fn ($i) => $i->dueAmount()),
+                'due' => (float) $tenant->invoices()->whereIn('status', ['unpaid', 'partial'])
+                    ->selectRaw('COALESCE(SUM(CASE WHEN total > paid_amount THEN total - paid_amount ELSE 0 END), 0) as due')
+                    ->value('due'),
             ],
         ]);
     }
@@ -68,7 +76,9 @@ class CustomerController extends Controller
             'invoices' => $customer->invoices()->latest()->take(15)->get(),
             'payments' => $customer->payments()->latest()->take(10)->get(),
             'points' => $customer->loyaltyTransactions()->take(10)->get(),
-            'due' => $customer->dueAmount(),
+            'due' => (float) $customer->invoices()->whereIn('status', ['unpaid', 'partial'])
+                ->selectRaw('COALESCE(SUM(CASE WHEN total > paid_amount THEN total - paid_amount ELSE 0 END), 0) as due')
+                ->value('due'),
         ]);
     }
 
@@ -81,9 +91,11 @@ class CustomerController extends Controller
             'tenant' => $tenant,
             'settings' => $settings,
             'top' => $tenant->customers()->orderByDesc('loyalty_points')->take(10)->get(),
-            'recent' => $tenant->customers()->with('loyaltyTransactions')->get()
-                ->flatMap->loyaltyTransactions->sortByDesc('created_at')->take(10),
-            'customers' => $tenant->customers()->orderBy('name')->get(),
+            'recent' => \App\Models\LoyaltyTransaction::where('tenant_id', $tenant->id)
+                ->with('customer')->latest()->take(10)->get(),
+            // dropdown only needs these columns
+            'customers' => $tenant->customers()->orderBy('name')
+                ->get(['id', 'name', 'loyalty_points']),
         ]);
     }
 
@@ -103,20 +115,37 @@ class CustomerController extends Controller
     public function loyaltyAdjust(Request $request, Tenant $tenant)
     {
         $data = $request->validate([
-            'customer_id' => 'required|integer',
+            'customer_id' => ['required', Rule::exists('customers', 'id')->where('tenant_id', $tenant->id)],
             'points' => 'required|integer|not_in:0',
             'reason' => 'nullable|string|max:100',
         ]);
-        $customer = $tenant->customers()->findOrFail($data['customer_id']);
+        // mint cap: manual adjustments cannot create unlimited
+        // points (they are money off future bills)
+        if ($data['points'] > self::MAX_MANUAL_MINT) {
+            return back()->with('error', 'You can add at most ' . self::MAX_MANUAL_MINT
+                . ' points in one manual adjustment.');
+        }
 
-        // redeem can't take balance below zero
-        $points = max($data['points'], -$customer->loyalty_points);
-        $customer->increment('loyalty_points', $points);
-        $customer->loyaltyTransactions()->create([
-            'tenant_id' => $tenant->id,
-            'points' => $points,
-            'reason' => $data['reason'] ?? ($points > 0 ? 'Points earned' : 'Points redeemed'),
-        ]);
+        $customer = DB::transaction(function () use ($tenant, $data, &$points) {
+            $customer = $tenant->customers()->whereKey($data['customer_id'])
+                ->lockForUpdate()->firstOrFail();
+
+            // redeem can't take balance below zero; balance itself
+            // is also capped so points cannot be stockpiled by minting
+            $points = max($data['points'], -$customer->loyalty_points);
+            if ($points > 0) {
+                $points = min($points, max(0, self::MAX_BALANCE - (int) $customer->loyalty_points));
+            }
+            if ($points !== 0) {
+                $customer->increment('loyalty_points', $points);
+                $customer->loyaltyTransactions()->create([
+                    'tenant_id' => $tenant->id,
+                    'points' => $points,
+                    'reason' => $data['reason'] ?? ($points > 0 ? 'Points earned' : 'Points redeemed'),
+                ]);
+            }
+            return $customer;
+        });
 
         return back()->with('success', abs($points) . ' points ' . ($points > 0 ? 'added to ' : 'redeemed for ') . $customer->name);
     }
@@ -124,7 +153,8 @@ class CustomerController extends Controller
     // 39: birthdays in next 30 days
     public function birthdays(Tenant $tenant)
     {
-        $upcoming = $tenant->customers()->whereNotNull('birthday')->get()
+        $upcoming = $tenant->customers()->whereNotNull('birthday')
+            ->get(['id', 'name', 'phone', 'birthday', 'group_name'])
             ->map(function ($c) {
                 $next = $c->birthday->copy()->year(now()->year);
                 if ($next->isPast() && !$next->isToday()) {
@@ -150,14 +180,15 @@ class CustomerController extends Controller
         return view('tenant.customers.groups', [
             'tenant' => $tenant,
             'groups' => $groups,
-            'customers' => $tenant->customers()->orderBy('name')->get(),
+            'customers' => $tenant->customers()->orderBy('name')
+                ->get(['id', 'name', 'group_name']),
         ]);
     }
 
     public function groupAssign(Request $request, Tenant $tenant)
     {
         $data = $request->validate([
-            'customer_id' => 'required|integer',
+            'customer_id' => ['required', Rule::exists('customers', 'id')->where('tenant_id', $tenant->id)],
             'group_name' => 'required|string|max:40',
             'tags' => 'nullable|string|max:120',
         ]);

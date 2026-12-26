@@ -13,9 +13,10 @@ class SubscriptionController extends Controller
     {
         return view('tenant.subscription', [
             'tenant' => $tenant->load('plan'),
-            'plans' => Plan::orderBy('price')->get(),
+            'plans' => \Illuminate\Support\Facades\Cache::remember('jm.plans.all', now()->addHour(),
+                fn () => Plan::orderBy('price')->get()),
             'userCount' => $tenant->users()->count(),
-            'productCount' => count($tenant->settings['sample_products'] ?? []),
+            'productCount' => $tenant->products()->count(),
         ]);
     }
 

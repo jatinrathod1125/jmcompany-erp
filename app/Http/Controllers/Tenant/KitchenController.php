@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Tenant;
+use App\Support\OrderEffects;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 // Modules 19 + 20: KOT tickets and kitchen display board
 class KitchenController extends Controller
@@ -35,14 +37,34 @@ class KitchenController extends Controller
             'status' => 'required|in:pending,preparing,ready,served,completed,cancelled',
         ]);
 
-        $order->update($data + [
-            'completed_at' => in_array($data['status'], ['served', 'completed']) ? now() : null,
-        ]);
+        DB::transaction(function () use ($order, $data) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $from = $order->status;
+            $to = $data['status'];
 
-        // table becomes free once food is served/completed
-        if ($order->dining_table_id && in_array($data['status'], ['served', 'completed', 'cancelled'])) {
-            $order->table?->update(['status' => 'free']);
-        }
+            if ($to === 'cancelled' && $from !== 'cancelled') {
+                // restore stock (incl. combo/recipe), coupon use,
+                // customer totals, loyalty points and void payments.
+                // Held bills never applied effects, so this is a
+                // no-op for them.
+                OrderEffects::reverse($order);
+            } elseif ($to !== 'cancelled' && in_array($from, ['held', 'cancelled'], true)) {
+                // resuming a held bill (or un-cancelling) through the
+                // existing kitchen route applies the effects now
+                OrderEffects::apply($order);
+            }
+
+            $order->update([
+                'status' => $to,
+                'completed_at' => in_array($to, ['served', 'completed'], true) ? now() : null,
+            ]);
+
+            // table becomes free once food is served/completed/cancelled
+            if ($order->dining_table_id
+                && in_array($to, ['served', 'completed', 'cancelled'], true)) {
+                $order->table?->update(['status' => 'free']);
+            }
+        });
 
         return back()->with('success', "{$order->order_no} is now {$data['status']}.");
     }

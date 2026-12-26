@@ -111,42 +111,130 @@ class HrController extends Controller
 
     public function generatePayroll(Tenant $tenant, Request $request)
     {
-        $data = $request->validate(['month' => 'required|date_format:Y-m', 'bonus' => 'nullable|array']);
+        $data = $request->validate([
+            'month' => 'required|date_format:Y-m',
+            'bonus' => 'nullable|array',
+            'bonus.*' => 'nullable|numeric|min:0',
+        ]);
         [$year, $mon] = explode('-', $data['month']);
         $totalDays = (int) date('t', mktime(0, 0, 0, $mon, 1, $year));
+        $monthEnd = date('Y-m-t', mktime(0, 0, 0, $mon, 1, $year));
+        $skippedPaid = 0;
 
-        foreach ($tenant->users as $user) {
-            $present = $tenant->attendances()->where('user_id', $user->id)
-                ->whereYear('date', $year)->whereMonth('date', $mon)
-                ->get()->sum(fn ($a) => $a->status === 'present' ? 1 : ($a->status === 'half' ? 0.5 : 0));
-            // no attendance marked that month? assume full month (demo friendly)
-            if ($present == 0) $present = $totalDays;
-            $advance = $tenant->salaryAdvances()->where('user_id', $user->id)
-                ->whereYear('date', $year)->whereMonth('date', $mon)
-                ->where('status', 'approved')->sum('amount');
-            $bonus = (float) ($data['bonus'][$user->id] ?? 0);
-            $earned = $user->monthly_salary * $present / $totalDays;
-            $tenant->payrolls()->updateOrCreate(
-                ['user_id' => $user->id, 'month' => $data['month']],
-                ['basic_salary' => $user->monthly_salary, 'present_days' => $present,
-                 'total_days' => $totalDays, 'advance_deducted' => $advance, 'bonus' => $bonus,
-                 'net_salary' => max(0, round($earned - $advance + $bonus, 2)), 'status' => 'generated']
-            );
-        }
+        DB::transaction(function () use ($tenant, $data, $year, $mon, $totalDays, $monthEnd, &$skippedPaid) {
+            foreach ($tenant->users as $user) {
+                $existing = $tenant->payrolls()
+                    ->where('user_id', $user->id)->where('month', $data['month'])
+                    ->lockForUpdate()->first();
+
+                // a paid payroll is final: regenerating must not
+                // reopen it or deduct its advances a second time
+                if ($existing && $existing->status === 'paid') {
+                    $skippedPaid++;
+                    continue;
+                }
+
+                $present = $tenant->attendances()->where('user_id', $user->id)
+                    ->whereYear('date', $year)->whereMonth('date', $mon)
+                    ->get()->sum(fn ($a) => $a->status === 'present' ? 1 : ($a->status === 'half' ? 0.5 : 0));
+                $present = min((float) $present, (float) $totalDays);
+
+                // 0 present days = 0 pay (no demo full-month assumption,
+                // and no bonus on top of zero attendance)
+                $bonus = $present > 0 ? (float) ($data['bonus'][$user->id] ?? 0) : 0;
+                $earned = $present > 0
+                    ? round((float) $user->monthly_salary * $present / $totalDays, 2)
+                    : 0;
+
+                $payroll = $existing ?: $tenant->payrolls()->create([
+                    'user_id' => $user->id, 'month' => $data['month'],
+                    'basic_salary' => $user->monthly_salary, 'present_days' => $present,
+                    'total_days' => $totalDays, 'advance_deducted' => 0,
+                    'bonus' => $bonus, 'net_salary' => 0, 'status' => 'generated',
+                ]);
+
+                // claim this staff member's outstanding advances for
+                // this payroll only (unclaimed, dated up to month end,
+                // so an unrecovered balance carries forward). An
+                // advance claimed by another payroll is never touched,
+                // which is what stops double deduction.
+                $advances = $tenant->salaryAdvances()
+                    ->where('user_id', $user->id)
+                    ->where('status', 'approved')
+                    ->whereDate('date', '<=', $monthEnd)
+                    ->where(fn ($q) => $q->whereNull('payroll_id')
+                        ->orWhere('payroll_id', $payroll->id))
+                    ->orderBy('date')->lockForUpdate()->get()
+                    ->filter(fn ($a) => $a->remaining() > 0);
+
+                $outstanding = round($advances->sum(fn ($a) => $a->remaining()), 2);
+                // never deduct more than this month actually pays
+                $advanceDeducted = round(min($outstanding, $earned + $bonus), 2);
+
+                // claim only the advances the deduction reaches
+                $left = $advanceDeducted;
+                foreach ($advances as $advance) {
+                    if ($left <= 0) {
+                        if ($advance->payroll_id === $payroll->id) {
+                            $advance->update(['payroll_id' => null]);
+                        }
+                        continue;
+                    }
+                    $advance->update(['payroll_id' => $payroll->id]);
+                    $left = round($left - $advance->remaining(), 2);
+                }
+
+                $payroll->update([
+                    'basic_salary' => $user->monthly_salary,
+                    'present_days' => $present,
+                    'total_days' => $totalDays,
+                    'advance_deducted' => $advanceDeducted,
+                    'bonus' => $bonus,
+                    'net_salary' => max(0, round($earned - $advanceDeducted + $bonus, 2)),
+                    'status' => 'generated',
+                ]);
+            }
+        });
+
         $tenant->logActivity('payroll', "Payroll generated for {$data['month']}");
-        return back()->with('success', 'Payroll generated for ' . $data['month']);
+        $message = 'Payroll generated for ' . $data['month'];
+        if ($skippedPaid > 0) {
+            $message .= " ({$skippedPaid} already-paid skipped)";
+        }
+        return back()->with('success', $message);
     }
 
     public function payPayroll(Tenant $tenant, Payroll $payroll)
     {
         abort_unless($payroll->tenant_id === $tenant->id, 404);
+        if ($payroll->status === 'paid') {
+            return back()->with('error', 'This payroll is already paid.');
+        }
+
         DB::transaction(function () use ($tenant, $payroll) {
+            $payroll = Payroll::whereKey($payroll->id)->lockForUpdate()->firstOrFail();
+            if ($payroll->status === 'paid') {
+                return;
+            }
             $payroll->update(['status' => 'paid']);
-            $tenant->salaryAdvances()->where('user_id', $payroll->user_id)
-                ->where('status', 'approved')
-                ->whereYear('date', substr($payroll->month, 0, 4))
-                ->whereMonth('date', substr($payroll->month, 5, 2))
-                ->update(['status' => 'recovered']);
+
+            // recover exactly what this payroll deducted, oldest
+            // advance first; a partly recovered advance keeps its
+            // remaining balance for a future month
+            $left = round((float) $payroll->advance_deducted, 2);
+            $advances = $tenant->salaryAdvances()
+                ->where('payroll_id', $payroll->id)
+                ->orderBy('date')->lockForUpdate()->get();
+            foreach ($advances as $advance) {
+                $recover = round(min($left, $advance->remaining()), 2);
+                if ($recover > 0) {
+                    $advance->recovered_amount = round((float) $advance->recovered_amount + $recover, 2);
+                    $left = round($left - $recover, 2);
+                }
+                $advance->status = $advance->remaining() <= 0 ? 'recovered' : 'approved';
+                $advance->payroll_id = null;
+                $advance->save();
+            }
         });
         return back()->with('success', 'Salary marked paid.');
     }

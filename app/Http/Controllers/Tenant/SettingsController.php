@@ -19,10 +19,12 @@ class SettingsController extends Controller
         $data = $request->safe()->except('logo');
 
         if ($request->hasFile('logo')) {
-            $file = $request->file('logo');
-            $name = $tenant->slug.'-'.time().'.'.$file->getClientOriginalExtension();
-            $file->move(public_path('uploads/logos'), $name);
-            $data['logo'] = 'uploads/logos/'.$name;
+            // public disk (storage/app/public/logos), served through
+            // the public/storage symlink like product images
+            if ($tenant->logo && ! str_starts_with($tenant->logo, 'uploads/')) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($tenant->logo);
+            }
+            $data['logo'] = $request->file('logo')->store('logos', 'public');
         }
 
         // invoice design settings live in the settings json for now,

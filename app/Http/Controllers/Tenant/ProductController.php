@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 
 // Module 10: products / menu items
@@ -21,7 +22,7 @@ class ProductController extends Controller
         return view('tenant.products.index', [
             'tenant' => $tenant,
             'products' => $products,
-            'categories' => $tenant->categories()->orderBy('sort_order')->get(),
+            'categories' => $tenant->categories()->orderBy('sort_order')->get(['id', 'name']),
         ]);
     }
 
@@ -29,7 +30,7 @@ class ProductController extends Controller
     {
         return view('tenant.products.form', [
             'tenant' => $tenant, 'product' => null,
-            'categories' => $tenant->categories()->orderBy('sort_order')->get(),
+            'categories' => $tenant->categories()->orderBy('sort_order')->get(['id', 'name']),
         ]);
     }
 
@@ -53,10 +54,11 @@ class ProductController extends Controller
     public function edit(Tenant $tenant, Product $product)
     {
         abort_unless($product->tenant_id === $tenant->id, 404);
+        $product->loadMissing('category');
 
         return view('tenant.products.form', [
             'tenant' => $tenant, 'product' => $product,
-            'categories' => $tenant->categories()->orderBy('sort_order')->get(),
+            'categories' => $tenant->categories()->orderBy('sort_order')->get(['id', 'name']),
         ]);
     }
 
@@ -98,7 +100,7 @@ class ProductController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:120',
-            'category_id' => 'nullable|exists:categories,id',
+            'category_id' => ['nullable', Rule::exists('categories', 'id')->where('tenant_id', $tenant->id)],
             'description' => 'nullable|string|max:500',
             'price' => 'required|numeric|min:0',
             'cost_price' => 'nullable|numeric|min:0',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ProductVariant;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 // Module 11: product variants (sizes) - managed from one screen
 class VariantController extends Controller
@@ -21,7 +22,7 @@ class VariantController extends Controller
     public function store(Request $request, Tenant $tenant)
     {
         $data = $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', Rule::exists('products', 'id')->where('tenant_id', $tenant->id)],
             'name' => 'required|string|max:60',
             'price' => 'required|numeric|min:0',
         ]);

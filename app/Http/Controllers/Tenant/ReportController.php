@@ -7,6 +7,7 @@ use App\Models\OrderItem;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 // Modules 55-60: reports + export.
 // Every report shares one date-range filter (?from & ?to, default last 30 days).
@@ -14,12 +15,43 @@ class ReportController extends Controller
 {
     private function range(Request $request): array
     {
-        $to = $request->filled('to') ? Carbon::parse($request->to) : today();
-        $from = $request->filled('from') ? Carbon::parse($request->from) : $to->copy()->subDays(29);
+        // strict Y-m-d only: loose parsing accepted garbage dates and
+        // silently swapped a reversed range, hiding user mistakes
+        $data = $request->validate([
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $to = ! empty($data['to']) ? Carbon::createFromFormat('Y-m-d', $data['to']) : today();
+        $from = ! empty($data['from']) ? Carbon::createFromFormat('Y-m-d', $data['from'])
+            : $to->copy()->subDays(29);
+
         if ($from->gt($to)) {
-            [$from, $to] = [$to, $from];
+            throw ValidationException::withMessages([
+                'from' => 'From date must be on or before the to date.',
+            ]);
         }
+        if ($from->diffInDays($to) > 366) {
+            throw ValidationException::withMessages([
+                'from' => 'Report range cannot be more than 366 days.',
+            ]);
+        }
+
         return [$from->startOfDay(), $to->copy()->endOfDay()];
+    }
+
+    // Spreadsheet formula injection: a cell starting with = + - @
+    // (or tab/CR, which Excel strips) can run as a formula when the
+    // CSV is opened. Prefix such string cells with a single quote;
+    // real numbers pass through untouched.
+    private function csvCell($value)
+    {
+        if (is_string($value) && $value !== ''
+            && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 
     private function orders(Tenant $tenant, $from, $to)
@@ -232,9 +264,9 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($headings, $rows) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // BOM so Excel opens ₹ properly
-            fputcsv($out, $headings);
+            fputcsv($out, array_map(fn ($c) => $this->csvCell($c), $headings));
             foreach ($rows as $row) {
-                fputcsv($out, $row);
+                fputcsv($out, array_map(fn ($c) => $this->csvCell($c), $row));
             }
             fclose($out);
         }, "{$tenant->slug}-{$type}.csv", ['Content-Type' => 'text/csv']);

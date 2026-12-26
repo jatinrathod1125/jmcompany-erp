@@ -28,7 +28,8 @@ class QrMenuController extends Controller
         return view('public.menu', [
             'tenant' => $tenant,
             'categories' => $tenant->categories()->where('is_active', true)
-                ->with(['products' => fn ($q) => $q->where('is_available', true)->with('variants')])
+                ->with(['products' => fn ($q) => $q->where('is_available', true)
+                    ->orderByDesc('is_featured')->orderBy('name')->with('variants')])
                 ->orderBy('sort_order')->get()
                 ->filter(fn ($c) => $c->products->isNotEmpty()),
             'combos' => $tenant->combos()->where('is_active', true)->with('items.product')->get(),

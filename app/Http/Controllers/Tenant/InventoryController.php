@@ -1,7 +1,9 @@
 <?php
 namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
+use App\Models\BranchStock;
 use App\Models\Product;
+use App\Models\StockTransfer;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -90,13 +92,17 @@ class InventoryController extends Controller
         return back()->with('success', 'Wastage recorded, stock reduced.');
     }
 
-    // 47: branch to branch transfer (simple log + stock out from main)
+    // 47: branch to branch transfer. Main store stock lives on
+    // products.stock_qty; every other branch has a branch_stocks
+    // row, so a transfer deducts the source and adds to the target.
     public function transfers(Tenant $tenant)
     {
         return view('tenant.inventory.transfers', [
             'tenant' => $tenant,
             'products' => $tenant->products()->orderBy('name')->get(),
             'transfers' => $tenant->stockTransfers()->with('product')->latest()->take(30)->get(),
+            'branchStocks' => $tenant->branchStocks()->with('product')
+                ->where('qty', '!=', 0)->orderBy('branch')->get(),
         ]);
     }
 
@@ -106,20 +112,137 @@ class InventoryController extends Controller
             'product_id' => 'required|integer', 'qty' => 'required|integer|min:1',
             'from_branch' => 'required|string|max:60', 'to_branch' => 'required|string|max:60|different:from_branch',
         ]);
-        $product = $tenant->products()->findOrFail($data['product_id']);
-        if (($product->stock_qty ?? 0) < $data['qty']) {
-            return back()->with('error', "Only {$product->stock_qty} {$product->unit} in stock.");
+        $from = BranchStock::normalizeBranch($data['from_branch']);
+        $to = BranchStock::normalizeBranch($data['to_branch']);
+        if (strtolower($from) === strtolower($to)) {
+            return back()->with('error', 'From and to branch must be different.');
         }
-        DB::transaction(function () use ($tenant, $product, $data) {
-            $product->decrement('stock_qty', $data['qty']);
-            $tenant->stockTransfers()->create($data + ['status' => 'completed']);
+
+        $result = DB::transaction(function () use ($tenant, $data, $from, $to) {
+            $product = $tenant->products()->whereKey($data['product_id'])
+                ->lockForUpdate()->firstOrFail();
+            $qty = (int) $data['qty'];
+
+            $sourceBalance = BranchStock::isMainBranch($from)
+                ? (int) ($product->stock_qty ?? 0)
+                : (int) ($tenant->branchStocks()
+                    ->where('product_id', $product->id)->whereRaw('LOWER(branch) = ?', [strtolower($from)])
+                    ->lockForUpdate()->value('qty') ?? 0);
+            if ($sourceBalance < $qty) {
+                return ['error' => "Only {$sourceBalance} {$product->unit} at {$from}."];
+            }
+
+            $mainDelta = 0;
+            if (BranchStock::isMainBranch($from)) {
+                $product->stock_qty = (int) ($product->stock_qty ?? 0) - $qty;
+                $mainDelta -= $qty;
+            } else {
+                $this->adjustBranchStock($tenant, $product->id, $from, -$qty);
+            }
+            if (BranchStock::isMainBranch($to)) {
+                $product->stock_qty = (int) ($product->stock_qty ?? 0) + $qty;
+                $mainDelta += $qty;
+            } else {
+                $this->adjustBranchStock($tenant, $product->id, $to, $qty);
+            }
+            $product->save();
+
+            $tenant->stockTransfers()->create([
+                'product_id' => $product->id, 'qty' => $qty,
+                'from_branch' => $from, 'to_branch' => $to, 'status' => 'completed',
+            ]);
             $tenant->stockMovements()->create([
                 'product_id' => $product->id, 'user_id' => auth()->id(), 'type' => 'transfer',
-                'qty' => -$data['qty'], 'balance_after' => $product->fresh()->stock_qty,
-                'reason' => "{$data['from_branch']} → {$data['to_branch']}",
+                'qty' => $mainDelta, 'balance_after' => $product->stock_qty,
+                'reason' => "{$from} → {$to}",
             ]);
+
+            return [];
         });
+
+        if (! empty($result['error'])) {
+            return back()->with('error', $result['error']);
+        }
         return back()->with('success', 'Stock transferred.');
+    }
+
+    /**
+     * Reverse a transfer (stock goes back to the source branch).
+     * Needs a route (none exists yet):
+     *   DELETE /stock-transfers/{transfer} -> InventoryController@destroyTransfer
+     *   name tenant.transfers.destroy, permission inventory.manage
+     */
+    public function destroyTransfer(Tenant $tenant, StockTransfer $transfer)
+    {
+        abort_unless($transfer->tenant_id === $tenant->id, 404);
+        if ($transfer->status === 'reversed') {
+            return back()->with('error', 'This transfer was already reversed.');
+        }
+
+        $result = DB::transaction(function () use ($tenant, $transfer) {
+            $transfer = StockTransfer::whereKey($transfer->id)->lockForUpdate()->firstOrFail();
+            if ($transfer->status === 'reversed') {
+                return ['error' => 'This transfer was already reversed.'];
+            }
+            $product = $tenant->products()->whereKey($transfer->product_id)
+                ->lockForUpdate()->firstOrFail();
+            $qty = (int) $transfer->qty;
+            $from = $transfer->from_branch;
+            $to = $transfer->to_branch;
+
+            // the receiving branch must still hold the stock
+            $targetBalance = BranchStock::isMainBranch($to)
+                ? (int) ($product->stock_qty ?? 0)
+                : (int) ($tenant->branchStocks()
+                    ->where('product_id', $product->id)->whereRaw('LOWER(branch) = ?', [strtolower($to)])
+                    ->lockForUpdate()->value('qty') ?? 0);
+            if ($targetBalance < $qty) {
+                return ['error' => "Only {$targetBalance} {$product->unit} left at {$to}, cannot reverse."];
+            }
+
+            $mainDelta = 0;
+            if (BranchStock::isMainBranch($to)) {
+                $product->stock_qty = (int) ($product->stock_qty ?? 0) - $qty;
+                $mainDelta -= $qty;
+            } else {
+                $this->adjustBranchStock($tenant, $product->id, $to, -$qty);
+            }
+            if (BranchStock::isMainBranch($from)) {
+                $product->stock_qty = (int) ($product->stock_qty ?? 0) + $qty;
+                $mainDelta += $qty;
+            } else {
+                $this->adjustBranchStock($tenant, $product->id, $from, $qty);
+            }
+            $product->save();
+
+            $transfer->update(['status' => 'reversed']);
+            $tenant->stockMovements()->create([
+                'product_id' => $product->id, 'user_id' => auth()->id(), 'type' => 'transfer',
+                'qty' => $mainDelta, 'balance_after' => $product->stock_qty,
+                'reason' => "Transfer reversed: {$to} → {$from}",
+            ]);
+
+            return [];
+        });
+
+        if (! empty($result['error'])) {
+            return back()->with('error', $result['error']);
+        }
+        return back()->with('success', 'Transfer reversed, stock moved back.');
+    }
+
+    private function adjustBranchStock(Tenant $tenant, int $productId, string $branch, int $delta): void
+    {
+        $row = $tenant->branchStocks()
+            ->where('product_id', $productId)->whereRaw('LOWER(branch) = ?', [strtolower($branch)])
+            ->lockForUpdate()->first();
+        if (! $row) {
+            $row = $tenant->branchStocks()->create([
+                'product_id' => $productId, 'branch' => $branch, 'qty' => 0,
+            ]);
+        }
+        $row->qty = max(0, (int) $row->qty + $delta);
+        $row->save();
     }
 
     // 48: printable barcode labels (JsBarcode Code128 in browser)

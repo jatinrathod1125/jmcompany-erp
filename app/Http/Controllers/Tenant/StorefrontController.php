@@ -14,7 +14,8 @@ class StorefrontController extends Controller
         abort_if($tenant->isSuspended(), 404);
 
         $categories = $tenant->categories()->where('is_active', true)
-            ->with(['products' => fn ($q) => $q->where('is_available', true)->with('variants')])
+            ->with(['products' => fn ($q) => $q->where('is_available', true)
+                ->orderByDesc('is_featured')->orderBy('name')->with('variants')])
             ->orderBy('sort_order')->get()
             ->filter(fn ($c) => $c->products->isNotEmpty());
 
@@ -26,7 +27,7 @@ class StorefrontController extends Controller
         return view('public.store', [
             'tenant' => $tenant, 'categories' => $categories,
             'featured' => $tenant->products()->where('is_available', true)
-                ->where('is_featured', true)->take(8)->get(),
+                ->where('is_featured', true)->with('variants')->take(8)->get(),
             'whatsapp' => $phone,
         ]);
     }

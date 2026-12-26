@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
 use App\Models\Tenant;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -16,7 +17,7 @@ class ExtraController extends Controller
     {
         $orders = $tenant->orders()->whereNotIn('status', ['held', 'cancelled'])
             ->where('created_at', '>=', now()->subDays(29)->startOfDay())
-            ->with('items.product', 'customer')->get();
+            ->with('items.product.category')->get();
         $prev = $tenant->orders()->whereNotIn('status', ['held', 'cancelled'])
             ->whereBetween('created_at', [now()->subDays(59)->startOfDay(), now()->subDays(30)->endOfDay()]);
 
@@ -62,10 +63,10 @@ class ExtraController extends Controller
     public function notifications(Tenant $tenant)
     {
         $this->generate($tenant);
-        $items = $tenant->appNotifications()->latest()->get();
         return view('tenant.extra.notifications', [
-            'tenant' => $tenant, 'items' => $items,
-            'unread' => $items->whereNull('read_at')->count(),
+            'tenant' => $tenant,
+            'items' => $tenant->appNotifications()->latest()->paginate(25),
+            'unread' => $tenant->appNotifications()->whereNull('read_at')->count(),
         ]);
     }
 
@@ -79,7 +80,7 @@ class ExtraController extends Controller
     public function markAllRead(Tenant $tenant)
     {
         $tenant->appNotifications()->whereNull('read_at')->update(['read_at' => now()]);
-        return back()->with('success', 'All notifications marked read ✅');
+        return back()->with('success', 'All notifications marked read.');
     }
 
     private function generate(Tenant $tenant): void
@@ -92,30 +93,31 @@ class ExtraController extends Controller
             );
         };
 
-        foreach ($tenant->products()->whereNotNull('stock_qty')->get() as $p) {
-            if ($p->stock_qty <= $p->low_stock_alert) {
-                $push('low_stock', "low_stock:{$p->id}", "⚠️ Low stock: {$p->name}",
-                    "Only {$p->stock_qty} {$p->unit} left — reorder soon", 'tenant.low-stock');
-            }
+        foreach ($tenant->products()->whereNotNull('stock_qty')
+            ->whereColumn('stock_qty', '<=', 'low_stock_alert')
+            ->get(['id', 'name', 'stock_qty', 'unit']) as $p) {
+            $push('low_stock', "low_stock:{$p->id}", "Low stock: {$p->name}",
+                "Only {$p->stock_qty} {$p->unit} left — reorder soon", 'tenant.low-stock');
         }
-        foreach ($tenant->invoices()->whereIn('status', ['unpaid', 'partial'])->get() as $i) {
+        foreach ($tenant->invoices()->whereIn('status', ['unpaid', 'partial'])
+            ->get(['id', 'customer_name', 'invoice_no', 'total', 'paid_amount', 'due_date']) as $i) {
             $overdue = $i->due_date && $i->due_date->isPast();
-            $push('due', "due:{$i->id}", ($overdue ? '🔴 Overdue due' : '📒 Due pending') . ": {$i->customer_name}",
+            $push('due', "due:{$i->id}", ($overdue ? 'Overdue due' : 'Due pending') . ": {$i->customer_name}",
                 '₹' . number_format($i->dueAmount()) . ' pending on ' . $i->invoice_no, 'tenant.dues');
         }
-        foreach ($tenant->customers()->whereNotNull('birthday')->get() as $c) {
+        foreach ($tenant->customers()->whereNotNull('birthday')->get(['id', 'name', 'birthday']) as $c) {
             $next = $c->birthday->copy()->year(now()->year);
             if ($next->isPast() && ! $next->isToday()) {
                 $next->addYear();
             }
             if (now()->diffInDays($next, false) <= 7) {
                 $push('birthday', "birthday:{$c->id}:{$next->year}",
-                    "🎂 Birthday: {$c->name}", 'On ' . $next->format('d M') . ' — send a wish + offer', 'tenant.birthdays');
+                    "Birthday: {$c->name}", 'On ' . $next->format('d M') . ' — send a wish + offer', 'tenant.birthdays');
             }
         }
         foreach ($tenant->feedbacks()->where('is_read', false)->latest()->take(10)->get() as $f) {
             $push('feedback', "feedback:{$f->id}",
-                ($f->rating <= 2 ? '⭐ Low rating' : '💬 New feedback') . " from {$f->name}",
+                ($f->rating <= 2 ? 'Low rating' : 'New feedback') . " from {$f->name}",
                 $f->rating . '/5 — ' . str($f->message)->limit(80), 'tenant.feedback');
         }
     }
@@ -136,8 +138,19 @@ class ExtraController extends Controller
     }
 
     // ---- 64: Backup / export data ----
+    // Owner-only: route carries permission:backup.manage (manager is
+    // excluded in App\Support\Permissions) and both methods re-check
+    // here so a future route change cannot widen access silently.
+    private function guardBackup(): void
+    {
+        $user = auth()->user();
+        abort_unless($user && ($user->is_super_admin
+            || Permissions::can($user->role, 'backup.manage')), 403);
+    }
+
     public function backup(Tenant $tenant)
     {
+        $this->guardBackup();
         return view('tenant.extra.backup', [
             'tenant' => $tenant,
             'counts' => [
@@ -153,6 +166,7 @@ class ExtraController extends Controller
 
     public function backupJson(Tenant $tenant)
     {
+        $this->guardBackup();
         $data = [
             'exported_at' => now()->toIso8601String(),
             'business' => $tenant->only(['name', 'slug', 'business_type', 'email', 'phone', 'address', 'city', 'gst_number']),
