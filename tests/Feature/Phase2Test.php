@@ -86,8 +86,8 @@ class Phase2Test extends TestCase
             ]],
         ]);
 
-        // subtotal 1100, coupon 10% capped 150 => 110, tax 55, total 1045
-        $response->assertOk()->assertJson(['total' => 1045.0]);
+        // subtotal 1100, coupon 110, GST 5% after discount = 49.50, total 1039.50
+        $response->assertOk()->assertJson(['total' => 1039.5]);
         $this->assertDatabaseHas('orders', ['coupon_code' => 'WELCOME10', 'type' => 'takeaway']);
     }
 
@@ -102,8 +102,8 @@ class Phase2Test extends TestCase
 
         $this->actingAs($this->owner)
             ->post("/sweet-bakery/orders/{$order->id}/split", ['split_payments' => [
-                ['name' => 'A', 'amount' => 100, 'method' => 'upi'],
-                ['name' => 'B', 'amount' => 100, 'method' => 'cash'],
+                ['name' => 'A', 'amount' => round($order->total / 2, 2), 'method' => 'upi'],
+                ['name' => 'B', 'amount' => round($order->total - round($order->total / 2, 2), 2), 'method' => 'cash'],
             ]])->assertRedirect();
         $this->assertEquals('split', $order->fresh()->payment_method);
     }
