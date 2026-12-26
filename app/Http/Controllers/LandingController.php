@@ -18,11 +18,15 @@ class LandingController extends Controller
             // CACHE_STORE note in .env.example for a shared store.
             'plans' => Cache::remember('jm.plans.all', now()->addHour(),
                 fn () => Plan::orderBy('price')->get()),
-            // Landing "demo workspaces" strip: short TTL so a
+            // Landing "demo workspaces" strip: only the two seeded
+            // demo tenants, Tea Post Cafe first. Short TTL so a
             // suspended/renamed demo tenant drops off quickly.
-            'demoTenants' => Cache::remember('jm.landing.demo_tenants', now()->addMinutes(5),
+            'demoTenants' => Cache::remember('jm.landing.demo_tenants.v2', now()->addMinutes(5),
                 fn () => Tenant::where('status', 'active')
-                    ->whereNotNull('setup_completed_at')->latest()->take(3)->get()),
+                    ->whereIn('slug', ['tea-post-cafe', 'jm-salon'])
+                    ->whereNotNull('setup_completed_at')
+                    ->orderByRaw("CASE slug WHEN 'tea-post-cafe' THEN 0 ELSE 1 END")
+                    ->take(2)->get()),
             'moduleGroups' => Modules::groups(),
         ]);
     }
