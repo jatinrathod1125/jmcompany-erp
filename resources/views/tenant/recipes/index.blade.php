@@ -11,7 +11,7 @@
                     <th class="th">Recipe cost</th><th class="th">Margin</th><th class="th"></th></tr>
             </thead>
             <tbody>
-            @foreach($products as $product)
+            @forelse($products as $product)
                 @php $cost = $product->recipe?->total_cost; @endphp
                 <tr class="hover:bg-slate-50">
                     <td class="td font-semibold text-slate-900">{{ $product->name }}</td>
@@ -28,7 +28,9 @@
                             {{ $product->recipe ? 'Edit recipe' : '+ Add recipe' }}</a>
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="5" class="td py-10 text-center text-slate-500">No products yet. Add a product first, then its recipe and costing.</td></tr>
+            @endforelse
             </tbody>
         </table>
     </div>
