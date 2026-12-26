@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libxml2-dev \
         libzip-dev \
         libsqlite3-dev \
+        libpq-dev \
         libicu-dev \
     && docker-php-ext-install \
         mbstring \
@@ -23,6 +24,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gd \
         zip \
         intl \
+        pdo_pgsql \
+        pdo_sqlite \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -52,15 +55,25 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && npm run build \
     && rm -rf node_modules \
     && mkdir -p storage/framework/cache storage/framework/sessions \
-        storage/framework/views storage/logs bootstrap/cache database \
+        storage/framework/views storage/logs storage/app/public \
+        bootstrap/cache database \
     && touch database/database.sqlite \
+    && php artisan storage:link \
     && chmod -R 777 storage bootstrap/cache database
 
 ENV PORT=80 TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata
 EXPOSE 80
 
-# SQLite in the container (data resets on cold start, seeder is
-# idempotent so demo tenants come back automatically).
+# Database is env-driven, never hard-overridden in CMD:
+#   DATABASE_URL set (e.g. Neon Postgres) -> DB_CONNECTION=pgsql,
+#     DB_URL=$DATABASE_URL, data survives cold starts.
+#   DATABASE_URL unset -> SQLite in the container (data resets on
+#     cold start; demo tenants only come back when SEED_DEMO=true).
+# An explicitly set DB_CONNECTION / DB_URL always wins over both.
+# Uploads (product images, logos) live on the public disk under
+# storage/app/public, served via the public/storage symlink created
+# at build time and re-checked in CMD. On Vercel that disk is still
+# ephemeral per instance; permanent uploads need an S3-type disk.
 #
 # APP_KEY MUST be set in the Vercel project env vars and kept stable
 # across deploys/instances (see README "Deployment env vars").
@@ -75,6 +88,11 @@ EXPOSE 80
 # SESSION_SECURE_COOKIE defaults to true because Vercel serves
 # HTTPS (trustProxies in bootstrap/app.php reads X-Forwarded-Proto);
 # override to false only for plain-HTTP local runs of this image.
+# CACHE_STORE defaults to file, not array: the login rate limiter
+# lives in the cache, and the array store forgets between requests,
+# which would silently disable login throttling. File cache is per
+# instance; for multi-instance throttling set CACHE_STORE=database
+# (skeleton cache table) or redis.
 CMD ["sh", "-c", "\
   export TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata; \
   if [ -z \"${APP_KEY:-}\" ]; then \
@@ -91,13 +109,27 @@ CMD ["sh", "-c", "\
   if [ ${#APP_KEY} -ne 51 ] && [ ${#APP_KEY} -ne 31 ]; then \
     echo 'ERROR: APP_KEY has the wrong length; expected base64: plus 44 chars (32-byte key).' >&2; exit 1; \
   fi; \
-  export APP_KEY DB_CONNECTION=sqlite \
+  if [ -n \"${DATABASE_URL:-}\" ] && [ -z \"${DB_URL:-}\" ]; then \
+    export DB_URL=\"$DATABASE_URL\"; \
+  fi; \
+  if [ -n \"${DATABASE_URL:-}\" ] && [ -z \"${DB_CONNECTION:-}\" ]; then \
+    export DB_CONNECTION=pgsql; \
+  fi; \
+  export APP_KEY DB_CONNECTION=${DB_CONNECTION:-sqlite} \
     SESSION_DRIVER=${SESSION_DRIVER:-cookie} \
     SESSION_SECURE_COOKIE=${SESSION_SECURE_COOKIE:-true} \
     SESSION_SAME_SITE=${SESSION_SAME_SITE:-lax} \
-    CACHE_STORE=array QUEUE_CONNECTION=sync LOG_CHANNEL=stderr \
+    CACHE_STORE=${CACHE_STORE:-file} \
+    QUEUE_CONNECTION=${QUEUE_CONNECTION:-sync} \
+    LOG_CHANNEL=${LOG_CHANNEL:-stderr} \
     PHP_CLI_SERVER_WORKERS=4; \
-  touch database/database.sqlite \
+  mkdir -p storage/app/public storage/framework/cache; \
+  if [ ! -e public/storage ]; then \
+    ln -s ../storage/app/public public/storage; \
+  fi; \
+  if [ \"$DB_CONNECTION\" = \"sqlite\" ]; then \
+    touch database/database.sqlite; \
+  fi \
     && php artisan migrate --force \
     && php artisan db:seed --force \
     && exec php -S 0.0.0.0:${PORT:-80} -t public"]

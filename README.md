@@ -68,6 +68,12 @@ Set these in **Vercel → Project → Settings → Environment Variables**
 | `APP_ENV` / `APP_DEBUG` | `production` / `false` | No debug pages in production |
 | `SESSION_SECURE_COOKIE` | `true` (Docker default) | Session cookie only over HTTPS; set `false` only for plain-HTTP local runs of the image |
 | `GEMINI_API_KEY` etc. | optional, see AI section below | AI menu import |
+| `SEED_DEMO` | **`true` required to keep the live demo** | Demo tenants/users and the one-click demo login seed/work ONLY when `SEED_DEMO=true`. Without it only subscription plans seed (plus super admin if `SUPER_ADMIN_PASSWORD` is set), so a production install never gets known-password demo accounts. **Parent/operator: set `SEED_DEMO=true` on Vercel or the demo bakery and demo login disappear on the next cold start.** |
+| `SUPER_ADMIN_PASSWORD` | strong password (production) | Super admin (`admin@jmcompany.in`) password. Re-seeding rotates it to this value. Without it, the fallback `password` is demo-only (`SEED_DEMO=true`). |
+| `DATABASE_URL` | optional Postgres URL (e.g. Neon, include `?sslmode=require`) | When set, the container uses `DB_CONNECTION=pgsql` + `DB_URL=$DATABASE_URL` and data survives cold starts. Unset = ephemeral SQLite. An explicitly set `DB_CONNECTION`/`DB_URL` always wins. |
+| `MAIL_MAILER` / `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM_ADDRESS` | optional SMTP | Password-reset and email-verification links are mailed only when a real mailer is configured (not `log`/`array`); otherwise the reset link is written to the server log only and never shown in the response (local env excepted). |
+| `CACHE_STORE` | `file` (Docker default) | Login throttling (5/min per email+IP) lives in the cache; `array` would forget between requests. Use `database` or `redis` for multi-instance throttling. |
+| `CACHE_STORE` | `array` (Docker default) | Plans, the module catalog and landing demo tenants use `Cache::remember`. `array` is per-request only (safe on serverless); use `file` on one persistent server or `database`/`redis` for a shared cross-request cache |
 
 If `APP_KEY` is missing, the container falls back to a per-container
 key file (`storage/app.key`) and logs a warning — that only keeps one
@@ -77,6 +83,13 @@ A malformed `APP_KEY` fails the boot with a clear log error instead of
 mysterious 419/500s. Stale forms (page open across a redeploy) are
 redirected to a fresh form with a "session expired" message instead
 of the raw 419 page.
+
+Uploads (product images, business logo) are stored on the public
+disk (`storage/app/public`, served via the `public/storage` symlink
+the image creates). That disk is still ephemeral on Vercel, so
+uploaded files can vanish on cold start; permanent uploads need an
+S3-compatible disk. Existing tests that seed the demo need
+`SEED_DEMO=true` in the test environment too.
 
 ## How tenancy works
 
