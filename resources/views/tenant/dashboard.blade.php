@@ -233,17 +233,19 @@
 <script>
     const salesCtx = document.getElementById('salesChart').getContext('2d');
     const salesFill = salesCtx.createLinearGradient(0, 0, 0, 280);
-    salesFill.addColorStop(0, 'rgba(79,70,229,.18)');
-    salesFill.addColorStop(1, 'rgba(79,70,229,0)');
+    const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4f46e5';
+    const accentRgb = getComputedStyle(document.body).getPropertyValue('--accent-rgb').trim().replaceAll(' ', ',') || '79,70,229';
+    salesFill.addColorStop(0, `rgba(${accentRgb},.18)`);
+    salesFill.addColorStop(1, `rgba(${accentRgb},0)`);
     new Chart(salesCtx, {
         type: 'line',
         data: {
             labels: @json($chartLabels),
             datasets: [{
                 label: 'Sales', data: @json($chartData),
-                borderColor: '#4f46e5', backgroundColor: salesFill, fill: true,
+                borderColor: accent, backgroundColor: salesFill, fill: true,
                 tension: .35, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4,
-                pointBackgroundColor: '#4f46e5', pointBorderColor: '#fff', pointBorderWidth: 2,
+                pointBackgroundColor: accent, pointBorderColor: '#fff', pointBorderWidth: 2,
             }],
         },
         options: {
