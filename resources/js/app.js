@@ -16,7 +16,7 @@ $(function () {
         Swal.fire({
             title: $(form).data('confirm'), icon: 'warning',
             showCancelButton: true, confirmButtonText: 'Yes, do it',
-            confirmButtonColor: '#4f46e5',
+            confirmButtonColor: getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4f46e5',
         }).then((result) => { if (result.isConfirmed) form.submit(); });
     });
 
