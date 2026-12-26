@@ -5,15 +5,24 @@ namespace App\Http\Controllers;
 use App\Models\Plan;
 use App\Models\Tenant;
 use App\Support\Modules;
+use Illuminate\Support\Facades\Cache;
 
 class LandingController extends Controller
 {
     public function __invoke()
     {
         return view('landing', [
-            'plans' => Plan::orderBy('price')->get(),
-            'demoTenants' => Tenant::where('status', 'active')
-                ->whereNotNull('setup_completed_at')->latest()->take(3)->get(),
+            // Plans change rarely; Plan model forgets this key on
+            // save/delete, the TTL is just a backstop. With the
+            // default array store this is per-request only - see
+            // CACHE_STORE note in .env.example for a shared store.
+            'plans' => Cache::remember('jm.plans.all', now()->addHour(),
+                fn () => Plan::orderBy('price')->get()),
+            // Landing "demo workspaces" strip: short TTL so a
+            // suspended/renamed demo tenant drops off quickly.
+            'demoTenants' => Cache::remember('jm.landing.demo_tenants', now()->addMinutes(5),
+                fn () => Tenant::where('status', 'active')
+                    ->whereNotNull('setup_completed_at')->latest()->take(3)->get()),
             'moduleGroups' => Modules::groups(),
         ]);
     }
