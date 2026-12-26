@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — {{ $tenant->name }} | JM Company</title>
-    <link rel="icon" href="{{ asset('images/logo.webp') }}">
+    <link rel="icon" href="{{ $tenant->logo_url ?: asset('images/logo.webp') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -24,6 +24,12 @@
         $initials = collect(explode(' ', trim($user->name)))->filter()
             ->take(2)->map(fn ($w) => strtoupper(substr($w, 0, 1)))->implode('') ?: 'U';
         $tenantInitial = strtoupper(substr(trim($tenant->name), 0, 1)) ?: 'J';
+        // business type / slug are stored lowercase; normalise anyway so
+        // module filtering and display never depend on stored casing
+        $tenantType = strtolower(trim((string) $tenant->business_type));
+        $tenantSlug = strtolower(trim((string) $tenant->slug));
+        $isFoodBusiness = in_array($tenantType, ['bakery', 'cafe', 'restaurant'], true);
+        $catalogLabel = $tenantType === 'salon' ? 'products / services' : 'products';
         $unreadCount = $tenant->appNotifications()->whereNull('read_at')->count();
 
         // one icon per nav group; module rows fall back to their group icon
@@ -31,6 +37,9 @@
             'Platform' => 'home', 'Menu & Product' => 'cube', 'POS & Orders' => 'cart',
             'Invoice' => 'receipt', 'CRM' => 'users', 'Inventory' => 'grid',
             'Staff' => 'users', 'Reports' => 'chart', 'Extra' => 'sparkles',
+            // business-type renames from Modules::groupsFor()
+            'Services & Products' => 'cube', 'Products' => 'cube', 'Pharmacy' => 'medical',
+            'POS & Appointments' => 'calendar', 'POS & Sales' => 'cart',
         ];
         $routeIcons = [
             'landing' => 'store', 'login' => 'users', 'tenant.dashboard' => 'home',
@@ -62,6 +71,7 @@
             'tenant.reports.export' => 'document', 'tenant.analytics' => 'chart',
             'tenant.notifications' => 'bell', 'tenant.activity-log' => 'clock',
             'tenant.backup' => 'document', 'tenant.storefront' => 'store',
+            'tenant.prescriptions.index' => 'document', 'tenant.batches.index' => 'medical',
         ];
         // detail / create screens highlight their parent module
         $routeAliases = [
@@ -76,9 +86,17 @@
             'tenant.customers.show' => 'tenant.customers.index',
             'tenant.staff.create' => 'tenant.staff.index',
             'tenant.staff.edit' => 'tenant.staff.index',
+            'tenant.prescriptions.create' => 'tenant.prescriptions.index',
+            'tenant.prescriptions.show' => 'tenant.prescriptions.index',
+            'tenant.prescriptions.edit' => 'tenant.prescriptions.index',
+            'tenant.batches.create' => 'tenant.batches.index',
+            'tenant.batches.show' => 'tenant.batches.index',
+            'tenant.batches.edit' => 'tenant.batches.index',
         ];
         $currentRoute = $routeAliases[request()->route()?->getName()] ?? request()->route()?->getName();
-        $homeUrl = $user->hasRole('kitchen') && ! $user->is_super_admin
+        // kitchen role lands on the kitchen display, but only food
+        // businesses have one — salon / kirana / pharmacy go to dashboard
+        $homeUrl = $isFoodBusiness && $user->hasRole('kitchen') && ! $user->is_super_admin
             ? route('tenant.kitchen', $tenant) : route('tenant.dashboard', $tenant);
         $seenRoutes = [];
         $plan = $tenant->plan;
@@ -102,10 +120,15 @@
                 <div class="px-3 pt-4">
                     <a href="{{ $homeUrl }}"
                        class="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 transition hover:bg-slate-100">
-                        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-indigo-600 text-[13px] font-bold text-white">{{ $tenantInitial }}</span>
+                        @if($tenant->logo_url)
+                            <img src="{{ $tenant->logo_url }}" alt="{{ $tenant->name }} logo"
+                                 class="h-8 w-8 shrink-0 rounded-md object-cover ring-1 ring-slate-200">
+                        @else
+                            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-indigo-600 text-[13px] font-bold text-white">{{ $tenantInitial }}</span>
+                        @endif
                         <span class="min-w-0 flex-1">
                             <span class="block truncate text-[13.5px] font-semibold leading-tight">{{ $tenant->name }}</span>
-                            <span class="block truncate text-[11.5px] capitalize leading-tight text-slate-500">{{ $tenant->business_type }} · /{{ $tenant->slug }}</span>
+                            <span class="block truncate text-[11.5px] lowercase leading-tight text-slate-500">{{ $tenantType }} · /{{ $tenantSlug }}</span>
                         </span>
                         @include('partials.icon', ['name' => 'chevron', 'class' => 'h-4 w-4 shrink-0 text-slate-400'])
                     </a>
@@ -125,7 +148,7 @@
 
                 {{-- nav groups --}}
                 <nav class="sidebar-scroll flex-1 space-y-4 overflow-y-auto px-3 pb-4 pt-4">
-                    @foreach(\App\Support\Modules::groups() as $group => $modules)
+                    @foreach(\App\Support\Modules::groupsFor($tenantType) as $group => $modules)
                         @php $modules = collect($modules)->filter(fn ($m) => \App\Support\Permissions::canSeeRoute($user, $m['route']))->values(); @endphp
                         @continue($modules->isEmpty())
                         <div class="nav-group" x-data="{ open: true }">
@@ -140,7 +163,10 @@
                             <div x-show="open" class="nav-group-body mt-0.5 space-y-px">
                                 @foreach($modules as $module)
                                     @php
-                                        $href = $module['route']
+                                        // Route::has guard: a catalog entry whose route
+                                        // is not registered yet falls back to the
+                                        // module page instead of crashing the sidebar
+                                        $href = $module['route'] && \Illuminate\Support\Facades\Route::has($module['route'])
                                             ? (($module['tenant'] ?? false)
                                                 ? route($module['route'], $tenant)
                                                 : route($module['route']))
@@ -179,7 +205,7 @@
                                 <div class="h-full rounded-full bg-indigo-600" style="width: {{ $productUsage }}%"></div>
                             </div>
                             <p class="mt-1.5 text-[11.5px] text-slate-500">
-                                {{ number_format($productCount) }} of {{ number_format($plan->max_products) }} products
+                                {{ number_format($productCount) }} of {{ number_format($plan->max_products) }} {{ $catalogLabel }}
                             </p>
                         @endif
                         <a href="{{ route('tenant.subscription', $tenant) }}" class="btn-secondary mt-3 w-full !py-1.5 text-[13px]">
@@ -217,7 +243,7 @@
                             <span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-slate-400">
                                 @include('partials.icon', ['name' => 'search', 'class' => 'h-4 w-4'])
                             </span>
-                            <input name="search" type="text" placeholder="Search products…" class="input !py-1.5 !pl-8 text-[13px]">
+                            <input name="search" type="text" placeholder="Search {{ $catalogLabel }}…" class="input !py-1.5 !pl-8 text-[13px]">
                         </div>
                     </form>
                     @endif
