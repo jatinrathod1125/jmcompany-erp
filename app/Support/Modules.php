@@ -5,11 +5,22 @@ namespace App\Support;
 /**
  * Single list of all 65 JM Company modules, grouped for the sidebar.
  * 'route' set = module is built and clickable, null = coming soon badge.
- * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40, Phase 4 built 41-54, Phase 5 built 55-65. ALL 65 LIVE 🎉
+ * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40, Phase 4 built 41-54, Phase 5 built 55-65. ALL 65 LIVE
  */
 class Modules
 {
     public static function groups(): array
+    {
+        // Static catalog rendered in the sidebar on every page.
+        // Array store = per-request memo; a shared CACHE_STORE
+        // (file/database/redis) makes it cross-request. The key
+        // is versioned by content edits only via TTL, so bump
+        // the suffix if a deploy must invalidate immediately.
+        return \Illuminate\Support\Facades\Cache::remember(
+            'jm.modules.groups.v1', now()->addDay(), fn () => self::catalog());
+    }
+
+    private static function catalog(): array
     {
         return [
             'Platform' => [
