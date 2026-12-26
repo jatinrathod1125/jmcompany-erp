@@ -52,7 +52,7 @@
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Can do (<span x-text="preview[role].can.length"></span>)</p>
                 <ul class="mt-1.5 space-y-1 text-[13px] text-slate-600">
                     <template x-for="item in preview[role].can" :key="item">
-                        <li class="flex gap-1.5"><span class="text-emerald-500">✓</span><span x-text="item"></span></li>
+                        <li class="flex gap-1.5"><span class="text-emerald-500">@include('partials.icon', ['name' => 'check', 'class' => 'h-4 w-4'])</span><span x-text="item"></span></li>
                     </template>
                 </ul>
             </div>
@@ -60,7 +60,7 @@
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-500">Cannot do (<span x-text="preview[role].cannot.length"></span>)</p>
                 <ul class="mt-1.5 space-y-1 text-[13px] text-slate-600">
                     <template x-for="item in preview[role].cannot" :key="item">
-                        <li class="flex gap-1.5"><span class="text-rose-400">✕</span><span x-text="item"></span></li>
+                        <li class="flex gap-1.5"><span class="text-rose-400">@include('partials.icon', ['name' => 'x', 'class' => 'h-4 w-4'])</span><span x-text="item"></span></li>
                     </template>
                 </ul>
             </div>
