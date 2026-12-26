@@ -6,8 +6,9 @@
     <title>{{ $tenant->name }} — Menu</title>
     <link rel="icon" href="{{ asset('images/logo.webp') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tenant-theme')
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="tenant-themed bg-slate-50 font-sans text-slate-800 antialiased">
 
     {{-- cover hero --}}
     <header class="relative">

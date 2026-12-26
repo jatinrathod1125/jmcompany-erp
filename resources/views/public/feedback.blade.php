@@ -4,9 +4,10 @@
 <title>Feedback — {{ $tenant->name }}</title>
 <link rel="icon" href="{{ asset('images/logo.webp') }}">
 @vite(['resources/css/app.css'])
+@include('partials.tenant-theme')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="font-sans bg-slate-50 text-slate-900 min-h-screen grid place-items-center p-4">
+<body class="tenant-themed font-sans bg-slate-50 text-slate-900 min-h-screen grid place-items-center p-4">
 <div class="w-full max-w-md">
     <div class="text-center mb-5">
         <img src="{{ asset('images/logo.webp') }}" class="h-14 w-14 rounded-xl object-cover mx-auto ring-1 ring-slate-200" alt="">

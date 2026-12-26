@@ -6,9 +6,10 @@
     <title>{{ $tenant->name }} — Order Online</title>
     <link rel="icon" href="{{ asset('images/logo.webp') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tenant-theme')
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased" x-data="store()">
+<body class="tenant-themed bg-slate-50 font-sans text-slate-800 antialiased" x-data="store()">
 
     {{-- cover hero --}}
     <header class="relative">
