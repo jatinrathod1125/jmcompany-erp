@@ -117,8 +117,8 @@
                 </span>
                 <p class="text-[13.5px] leading-snug text-slate-500">
                     <span class="font-semibold text-slate-900">Demo workspace live:</span>
-                    Sweet Bakery at <span class="font-mono text-indigo-600">/sweet-bakery</span><br>
-                    Login <span class="font-medium text-slate-700">demo@jmcompany.in</span>
+                    Tea Post Cafe at <span class="font-mono text-indigo-600">/tea-post-cafe</span><br>
+                    Login <span class="font-medium text-slate-700">cafe@jmcompany.in</span>
                 </p>
             </div>
         </div>
@@ -134,7 +134,7 @@
                     </span>
                     <span class="flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 font-mono text-[12px] text-slate-500 ring-1 ring-inset ring-slate-200">
                         @include('partials.icon', ['name' => 'pin', 'class' => 'h-3.5 w-3.5 text-slate-400'])
-                        jmcompany.in/sweet-bakery
+                        jmcompany.in/tea-post-cafe
                     </span>
                     <span class="badge-green badge ml-auto"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Live</span>
                 </div>
@@ -144,7 +144,7 @@
                     <div class="space-y-1 border-r border-slate-200 bg-white p-2.5 sm:p-3">
                         <div class="mb-2 flex items-center gap-2 px-1.5">
                             <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" alt="" class="h-6 w-6 rounded-md object-cover">
-                            <span class="hidden text-[13px] font-bold text-slate-900 sm:block">Sweet Bakery</span>
+                            <span class="hidden text-[13px] font-bold text-slate-900 sm:block">Tea Post Cafe</span>
                         </div>
                         @foreach([['home', 'Dashboard', true], ['cart', 'Billing POS', false], ['cube', 'Products', false], ['receipt', 'Invoices', false], ['users', 'Customers', false], ['chart', 'Reports', false], ['cog', 'Settings', false]] as [$icon, $label, $active])
                             <span class="nav-item !px-2 {{ $active ? 'nav-item-active' : '' }}">
@@ -158,7 +158,7 @@
                     <div class="min-w-0 bg-slate-50 p-3.5 sm:p-5">
                         <div class="flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-[15px] font-bold tracking-tight text-slate-900">Today at Sweet Bakery</p>
+                                <p class="text-[15px] font-bold tracking-tight text-slate-900">Today at Tea Post Cafe</p>
                                 <p class="text-[12px] text-slate-500">Counter open · Day-close pending</p>
                             </div>
                             <span class="btn-primary pointer-events-none hidden !px-3 !py-1.5 !text-[12.5px] sm:inline-flex">
@@ -177,7 +177,7 @@
                         </div>
 
                         <div class="card mt-3 overflow-hidden">
-                            <img loading="lazy" decoding="async" src="{{ $cafePhoto }}" alt="Sweet Bakery cafe counter" class="h-24 w-full object-cover sm:h-28">
+                            <img loading="lazy" decoding="async" src="{{ $cafePhoto }}" alt="Tea Post Cafe cafe counter" class="h-24 w-full object-cover sm:h-28">
                             <table class="w-full">
                                 <tbody>
                                     @foreach([['#1042', 'Truffle Cake 1kg', '₹650', 'Paid', 'badge-green'], ['#1041', 'Cold Coffee × 2', '₹360', 'UPI', 'badge-indigo'], ['#1040', 'Croissant × 4', '₹320', 'Paid', 'badge-green']] as [$no, $item, $amount, $status, $badge])
@@ -291,7 +291,7 @@
                     'text' => 'A counter screen made for speed: tap products, take UPI, cash or card, print a thermal receipt and move to the next customer. Tables, KOT and split bills are built in for dine-in.',
                     'points' => ['Counter billing with tables, KOT and kitchen display', 'UPI, cash and card with split-bill support', 'Discounts, coupons and day-close summary', 'QR menu so customers order from their table'],
                     'photo' => $posPhoto, 'alt' => 'Customer paying at a shop counter',
-                    'stat' => ['86 bills', 'in one demo day at Sweet Bakery'],
+                    'stat' => ['86 bills', 'in one demo day at Tea Post Cafe'],
                 ],
                 [
                     'icon' => 'sparkles', 'eyebrow' => 'AI Menu Import',
@@ -357,7 +357,7 @@
         {{-- secondary features --}}
         <div class="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach([
-                ['store', 'Your own URL', 'Every business gets its own workspace like /sweet-bakery, with data fully isolated from every other shop.'],
+                ['store', 'Your own URL', 'Every business gets its own workspace like /tea-post-cafe, with data fully isolated from every other shop.'],
                 ['users', 'CRM & loyalty', 'Customer history, loyalty points, birthday reminders and WhatsApp offers that bring people back.'],
                 ['cube', 'Inventory & suppliers', 'Stock levels, low-stock alerts, purchase entries and supplier dues — no surprise shortages.'],
                 ['qr', 'QR menu & storefront', 'A scannable menu for tables and a WhatsApp storefront so orders come to you directly.'],
@@ -387,7 +387,7 @@
         <ol class="relative mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
             <span class="absolute left-0 right-0 top-6 hidden border-t border-dashed border-slate-300 md:block" aria-hidden="true"></span>
             @foreach([
-                ['users', 'Create your workspace', 'Sign up free, pick your business type and claim your URL — like /sweet-bakery. No card, no installation.'],
+                ['users', 'Create your workspace', 'Sign up free, pick your business type and claim your URL — like /tea-post-cafe. No card, no installation.'],
                 ['sparkles', 'Upload your menu photo', 'AI reads your menu or price list and adds products, categories and prices. Review, tweak, save.'],
                 ['cart', 'Start billing', 'Open the POS, take your first bill, and watch sales, stock and customers update live on your dashboard.'],
             ] as [$icon, $title, $text])
@@ -466,7 +466,7 @@
             </p>
         </div>
 
-        <div class="mx-auto mt-10 grid max-w-5xl gap-5 sm:grid-cols-3">
+        <div class="mx-auto mt-10 grid max-w-3xl gap-5 sm:grid-cols-2">
             @forelse($demoTenants as $tenant)
                 <article class="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
                     <div class="relative">
@@ -488,7 +488,7 @@
                     </div>
                 </article>
             @empty
-                <p class="text-center text-slate-500 sm:col-span-3">Demo businesses loading...</p>
+                <p class="text-center text-slate-500 sm:col-span-2">Demo businesses loading...</p>
             @endforelse
         </div>
 
@@ -496,9 +496,9 @@
             @csrf
             <button class="btn-primary !px-6 !py-3">
                 @include('partials.icon', ['name' => 'store', 'class' => 'h-5 w-5'])
-                Open the Sweet Bakery demo
+                Open the Tea Post Cafe demo
             </button>
-            <p class="mt-3 text-[13px] text-slate-400">No signup needed · demo@jmcompany.in / password</p>
+            <p class="mt-3 text-[13px] text-slate-400">No signup needed · Tea Post Cafe: cafe@jmcompany.in / password · JM Salon: salon@jmcompany.in / password</p>
         </form>
     </div>
 </section>
@@ -586,7 +586,7 @@
                     ['Is GST billing included?',
                      'Yes. Every plan includes GST-format invoices, a designer to match your logo and colours, thermal receipt printing, and a GST report ready for your CA at month-end.'],
                     ['What does my own URL mean?',
-                     'Your shop gets a dedicated workspace address like /sweet-bakery. Your products, customers and bills live there, fully separate from every other business on the platform, with role-based access for your staff.'],
+                     'Your shop gets a dedicated workspace address like /tea-post-cafe. Your products, customers and bills live there, fully separate from every other business on the platform, with role-based access for your staff.'],
                     ['Can my staff use it too?',
                      'Yes — invite your team with owner, manager or staff roles, so the counter staff can bill without seeing your reports. User limits depend on your plan.'],
                     ['What happens after the free trial?',
@@ -637,7 +637,7 @@
                             </button>
                         </form>
                     </div>
-                    <p class="mt-4 text-[13px] text-slate-400">No card needed · 14-day Growth trial · Demo: demo@jmcompany.in</p>
+                    <p class="mt-4 text-[13px] text-slate-400">No card needed · 14-day Growth trial · Demo: cafe@jmcompany.in</p>
                 </div>
                 <img decoding="async" src="{{ $cafePhoto }}" alt="Cafe ready to open" loading="lazy"
                      class="hidden h-full min-h-[320px] w-full object-cover lg:block">
@@ -697,7 +697,7 @@
                 </ul>
                 <p class="mt-5 rounded-lg bg-white/5 px-3 py-2.5 text-[12.5px] leading-relaxed ring-1 ring-inset ring-white/10">
                     Demo login<br>
-                    <span class="font-medium text-slate-200">demo@jmcompany.in / password</span>
+                    <span class="font-medium text-slate-200">cafe@jmcompany.in / password</span>
                 </p>
             </nav>
         </div>
