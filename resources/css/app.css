@@ -7,7 +7,6 @@
 html{scroll-behavior:smooth}
 body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
 ::selection{background:#e0e7ff}
-.brand-gradient{background:linear-gradient(135deg,#4f46e5,#2563eb)}
 .brand-text{color:#4f46e5}
 .sidebar-scroll::-webkit-scrollbar{width:4px}
 .sidebar-scroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
