@@ -1,7 +1,7 @@
 # JM Company — Smart Business ERP
 
 Multi-tenant ERP SaaS for bakery, cafe, restaurant, salon, kirana and pharmacy.
-Every business signs up, gets its own URL (`/sweet-bakery`), and runs billing,
+Every business signs up, gets its own URL (`/tea-post-cafe`), and runs billing,
 menu, CRM, inventory and reports from one dashboard. **65 modules planned,
 built phase by phase.**
 
@@ -11,10 +11,12 @@ built phase by phase.**
 
 | Account | Email | Password |
 |---|---|---|
-| Demo bakery owner | `demo@jmcompany.in` | `password` |
-| Demo cafe owner | `cafe@jmcompany.in` | `password` |
-| Demo salon / restaurant / pharmacy / kirana | `salon@` / `restaurant@` / `pharmacy@` / `kirana@jmcompany.in` | `password` |
+| Tea Post Cafe owner (`/tea-post-cafe`, one-click demo) | `cafe@jmcompany.in` | `password` |
+| JM Salon owner (`/jm-salon`) | `salon@jmcompany.in` | `password` |
 | Super admin | `admin@jmcompany.in` | `password` |
+
+Only these two demo tenants are seeded (Tea Post Cafe + JM Salon).
+Sample menu PDFs for trying AI Menu Import are in `public/demo/*.pdf`.
 
 ## Screenshots
 
@@ -68,7 +70,7 @@ Set these in **Vercel → Project → Settings → Environment Variables**
 | `APP_ENV` / `APP_DEBUG` | `production` / `false` | No debug pages in production |
 | `SESSION_SECURE_COOKIE` | `true` (Docker default) | Session cookie only over HTTPS; set `false` only for plain-HTTP local runs of the image |
 | `GEMINI_API_KEY` etc. | optional, see AI section below | AI menu import |
-| `SEED_DEMO` | **`true` required to keep the live demo** | Demo tenants/users and the one-click demo login seed/work ONLY when `SEED_DEMO=true`. Without it only subscription plans seed (plus super admin if `SUPER_ADMIN_PASSWORD` is set), so a production install never gets known-password demo accounts. **Parent/operator: set `SEED_DEMO=true` on Vercel or the demo bakery and demo login disappear on the next cold start.** |
+| `SEED_DEMO` | **`true` required to keep the live demo** | Demo tenants/users and the one-click demo login seed/work ONLY when `SEED_DEMO=true`. Without it only subscription plans seed (plus super admin if `SUPER_ADMIN_PASSWORD` is set), so a production install never gets known-password demo accounts. **Parent/operator: set `SEED_DEMO=true` on Vercel or the demo tenants (Tea Post Cafe + JM Salon) and demo login disappear on the next cold start.** |
 | `SUPER_ADMIN_PASSWORD` | strong password (production) | Super admin (`admin@jmcompany.in`) password. Re-seeding rotates it to this value. Without it, the fallback `password` is demo-only (`SEED_DEMO=true`). |
 | `DATABASE_URL` | optional Postgres URL (e.g. Neon, include `?sslmode=require`) | When set, the container uses `DB_CONNECTION=pgsql` + `DB_URL=$DATABASE_URL` and data survives cold starts. Unset = ephemeral SQLite. An explicitly set `DB_CONNECTION`/`DB_URL` always wins. |
 | `MAIL_MAILER` / `MAIL_HOST` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM_ADDRESS` | optional SMTP | Password-reset and email-verification links are mailed only when a real mailer is configured (not `log`/`array`); otherwise the reset link is written to the server log only and never shown in the response (local env excepted). |
