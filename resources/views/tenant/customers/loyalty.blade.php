@@ -36,14 +36,16 @@
         <div class="card p-5">
             <h3 class="section-title flex items-center gap-2"><span class="text-indigo-600">@include('partials.icon', ['name' => 'star', 'class' => 'h-5 w-5'])</span> Top customers</h3>
             <div class="grid sm:grid-cols-2 gap-3 mt-4">
-                @foreach($top as $c)
+                @forelse($top as $c)
                     <a href="{{ route('tenant.customers.show', [$tenant, $c]) }}" class="flex min-h-[44px] items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:bg-slate-50">
                         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-700 ring-1 ring-inset ring-indigo-600/15">{{ strtoupper(substr($c->name, 0, 1)) }}</span>
                         <span class="min-w-0"><span class="block truncate font-semibold text-slate-900">{{ $c->name }}</span>
                         <span class="text-xs text-slate-400">{{ $c->group_name }}</span></span>
                         <span class="badge-amber ml-auto shrink-0">{{ $c->loyalty_points }} pts</span>
                     </a>
-                @endforeach
+                @empty
+                    <p class="text-sm text-slate-500">No customers yet. Points will rank here once customers earn them.</p>
+                @endforelse
             </div>
         </div>
         <div class="card p-5">
