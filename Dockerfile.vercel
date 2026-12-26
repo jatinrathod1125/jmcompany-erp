@@ -93,6 +93,15 @@ EXPOSE 80
 # which would silently disable login throttling. File cache is per
 # instance; for multi-instance throttling set CACHE_STORE=database
 # (skeleton cache table) or redis.
+#
+# Migrate+seed run through database/migrate_locked.php, NOT bare
+# `php artisan migrate`: concurrent cold-start instances racing on
+# the shared Postgres both created the skeleton jobs/cache/sessions
+# tables and one died on duplicate pg_type. The script holds a
+# Postgres advisory lock (transaction-scoped, pooler-safe) across
+# migrate+seed so one instance migrates and the rest wait, then
+# skip already-ran migrations. The shell loop retries the whole
+# script a few times for a sleeping Neon / transient connect error.
 CMD ["sh", "-c", "\
   export TZ=Asia/Kolkata APP_TIMEZONE=Asia/Kolkata; \
   if [ -z \"${APP_KEY:-}\" ]; then \
@@ -129,7 +138,15 @@ CMD ["sh", "-c", "\
   fi; \
   if [ \"$DB_CONNECTION\" = \"sqlite\" ]; then \
     touch database/database.sqlite; \
-  fi \
-    && php artisan migrate --force \
-    && php artisan db:seed --force \
-    && exec php -S 0.0.0.0:${PORT:-80} -t public"]
+  fi; \
+  attempt=1; \
+  until php database/migrate_locked.php; do \
+    if [ \"$attempt\" -ge 3 ]; then \
+      echo 'ERROR: migrate/seed failed after 3 attempts; not starting server.' >&2; \
+      exit 1; \
+    fi; \
+    echo \"migrate/seed attempt $attempt failed; retrying...\" >&2; \
+    attempt=$((attempt + 1)); \
+    sleep 5; \
+  done; \
+  exec php -S 0.0.0.0:${PORT:-80} -t public"]
