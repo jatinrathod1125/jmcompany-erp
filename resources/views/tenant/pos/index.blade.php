@@ -97,6 +97,18 @@
                 @foreach($heldOrders as $held)
                     <span class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3.5 py-1.5 text-[13px] font-medium text-amber-800 ring-1 ring-inset ring-amber-600/25">
                         {{ $held->order_no }} · ₹{{ number_format($held->total) }} · {{ $held->items->count() }} items
+                        @if(\Illuminate\Support\Facades\Route::has('tenant.pos.resume'))
+                        <form method="POST" action="{{ route('tenant.pos.resume', [$tenant, $held]) }}">
+                            @csrf
+                            <button class="font-semibold text-emerald-700 hover:text-emerald-800" title="Resume held bill">Resume</button>
+                        </form>
+                        @elseif(auth()->user()?->hasPermission('kitchen.update'))
+                        <form method="POST" action="{{ route('tenant.kitchen.status', [$tenant, $held]) }}">
+                            @csrf
+                            <input type="hidden" name="status" value="pending">
+                            <button class="font-semibold text-emerald-700 hover:text-emerald-800" title="Resume held bill">Resume</button>
+                        </form>
+                        @endif
                         <form method="POST" action="{{ route('tenant.orders.held.destroy', [$tenant, $held]) }}"
                               onsubmit="return confirm('Remove held bill?')">
                             @csrf @method('DELETE')
@@ -196,6 +208,10 @@
                 <button @click="applyCoupon()" class="btn-secondary shrink-0">Apply</button>
             </div>
             <p x-show="couponMsg" class="mt-1.5 text-xs font-semibold" :class="couponOk ? 'text-emerald-600' : 'text-rose-500'" x-text="couponMsg"></p>
+            <div class="mt-2 flex items-center gap-2">
+                <input x-model.number="loyaltyPoints" type="number" min="0" step="1" class="input" placeholder="Loyalty points to redeem (customer phone needed)">
+            </div>
+            <p class="mt-1 text-xs text-slate-400">1 point = ₹{{ $loyalty['point_value'] ?? 1 }} · server caps points at the customer's balance.</p>
 
             <div class="mt-4 space-y-1.5 border-t border-dashed border-slate-200 pt-4 text-sm">
                 <p class="flex justify-between"><span class="text-slate-500">Subtotal</span><span class="font-semibold text-slate-900" x-text="'₹' + subtotal.toFixed(2)"></span></p>
@@ -266,7 +282,7 @@
         'stock' => $p->stock_qty !== null ? (float) $p->stock_qty : null, 'unit' => $p->unit,
         'category' => $p->category?->name ?? '', 'food_type' => $p->food_type,
         'tax_percent' => (float) $p->tax_percent,
-        'variants' => $p->variants->map(fn($v) => ['name' => $v->name, 'price' => (float) $v->price])->values(),
+        'variants' => $p->variants->map(fn($v) => ['id' => $v->id, 'name' => $v->name, 'price' => (float) $v->price])->values(),
     ])->values();
     $posAddons = $addons->map(fn($a) => ['id' => $a->id, 'name' => $a->name, 'price' => (float) $a->price])->values();
     $posCoupons = $coupons->map(fn($c) => [
@@ -282,7 +298,8 @@
             coupons: @json($posCoupons),
             search: '', category: '', cart: [], busy: false,
             type: 'dine_in', tableId: '', customerName: '', customerPhone: '', address: '',
-            couponCode: '', couponMsg: '', couponOk: false, appliedCoupon: null,
+            couponCode: '', couponMsg: '', couponOk: false, appliedCoupon: null, loyaltyPoints: 0,
+            pointValue: {{ (float) ($loyalty['point_value'] ?? 1) }},
             payment: 'cash', splitCount: 2,
 
             get filtered() {
@@ -300,40 +317,44 @@
                     .then(r => {
                         if (!r.isConfirmed) return;
                         const v = p.variants.find(v => v.name === r.value);
-                        this.pushLine(p, v ? v.name : null, v ? v.price : p.price);
+                        this.pushLine(p, v ? v.name : null, v ? v.price : p.price, v ? v.id : null);
                     });
                 } else {
-                    this.pushLine(p, null, p.price);
+                    this.pushLine(p, null, p.price, null);
                 }
             },
             addCombo(id, name, price) {
-                this.cart.push({ product_id: null, name, variant_name: null, image: null,
+                this.cart.push({ product_id: null, combo_id: id, name, variant_name: null, variant_id: null, image: null,
                     price, qty: 1, tax_percent: {{ $tenant->tax_percent }}, addons: [] });
             },
-            pushLine(p, variant, price) {
+            pushLine(p, variant, price, variantId) {
                 const found = this.cart.find(l => l.product_id === p.id && l.variant_name === variant && !l.addons.length);
                 if (found) { found.qty++; return; }
-                this.cart.push({ product_id: p.id, name: p.name, variant_name: variant, image: p.image,
+                this.cart.push({ product_id: p.id, combo_id: null, name: p.name, variant_name: variant, variant_id: variantId, image: p.image,
                     price, qty: 1, tax_percent: p.tax_percent, addons: [] });
             },
             toggleAddon(line, addon) {
                 const i = line.addons.findIndex(a => a.name === addon.name);
-                i >= 0 ? line.addons.splice(i, 1) : line.addons.push({ name: addon.name, price: addon.price });
+                i >= 0 ? line.addons.splice(i, 1) : line.addons.push({ id: addon.id, name: addon.name, price: addon.price });
             },
             lineTotal(line) {
                 return ((line.price + line.addons.reduce((s, a) => s + a.price, 0)) * line.qty).toFixed(2);
             },
             get subtotal() { return this.cart.reduce((s, l) => s + parseFloat(this.lineTotal(l)), 0); },
             get tax() {
+                // GST is charged after discount, allocated by line value
+                const factor = this.subtotal > 0 ? (this.subtotal - this.discount) / this.subtotal : 0;
                 return this.cart.reduce((s, l) =>
-                    s + parseFloat(this.lineTotal(l)) * l.tax_percent / 100, 0);
+                    s + parseFloat(this.lineTotal(l)) * factor * l.tax_percent / 100, 0);
             },
             get discount() {
-                if (!this.appliedCoupon) return 0;
+                let d = 0;
                 const c = this.appliedCoupon;
-                if (this.subtotal < c.min_order) return 0;
-                let d = c.type === 'percent' ? this.subtotal * c.value / 100 : c.value;
-                if (c.max_discount) d = Math.min(d, c.max_discount);
+                if (c && this.subtotal >= c.min_order) {
+                    d = c.type === 'percent' ? this.subtotal * Math.min(c.value, 100) / 100 : c.value;
+                    if (c.max_discount) d = Math.min(d, c.max_discount);
+                }
+                d += Math.max(0, this.loyaltyPoints || 0) * this.pointValue;
                 return Math.min(d, this.subtotal);
             },
             get total() { return this.subtotal - this.discount + this.tax; },
@@ -356,14 +377,21 @@
                     customer_phone: this.customerPhone || null,
                     delivery_address: this.type === 'delivery' ? this.address : null,
                     coupon_code: this.appliedCoupon ? this.appliedCoupon.code : null,
+                    loyalty_points: Math.max(0, this.loyaltyPoints || 0),
                     payment_method: this.payment,
                     paid_amount: this.total,
                     split_payments: this.payment === 'split'
-                        ? Array.from({ length: this.splitCount }, (_, i) => ({
-                            name: 'Person ' + (i + 1),
-                            amount: Math.round(this.total / this.splitCount * 100) / 100,
-                            method: 'upi',
-                          }))
+                        ? Array.from({ length: this.splitCount }, (_, i) => {
+                            const each = Math.round(this.total / this.splitCount * 100) / 100;
+                            return {
+                                name: 'Person ' + (i + 1),
+                                // last person takes the rounding remainder
+                                amount: i === this.splitCount - 1
+                                    ? Math.round((this.total - each * (this.splitCount - 1)) * 100) / 100
+                                    : each,
+                                method: 'upi',
+                            };
+                          })
                         : null,
                     items: this.cart.map(({ image, ...line }) => line),
                 };
