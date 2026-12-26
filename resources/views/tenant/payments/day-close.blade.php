@@ -12,12 +12,12 @@
                 <div class="flex justify-between border-b border-slate-100 pb-2"><dt class="text-slate-500">{{ $k }}</dt><dd class="font-semibold text-slate-900">{{ $v }}</dd></div>
             @endforeach
         </dl>
-        <p class="mt-4"><span class="kpi-label">Expected cash in drawer</span><br><span class="kpi-value">₹{{ number_format($summary['cash']) }}</span></p>
+        <p class="mt-4"><span class="kpi-label">Expected cash in drawer (cash received − cash refunds)</span><br><span class="kpi-value">₹{{ number_format($summary['expected_cash']) }}</span></p>
     </div>
 
     <div class="lg:col-span-2 space-y-5">
         <form method="POST" action="{{ route('tenant.day-close.store', $tenant) }}" class="card p-5"
-              x-data="{ actual: {{ (float) $summary['cash'] }}, expected: {{ (float) $summary['cash'] }} }">
+              x-data="{ actual: {{ (float) $summary['expected_cash'] }}, expected: {{ (float) $summary['expected_cash'] }} }">
             @csrf
             <h3 class="section-title">Close register {{ $alreadyClosed ? '(already closed today — update)' : '' }}</h3>
             <div class="grid sm:grid-cols-2 gap-3 mt-4">
