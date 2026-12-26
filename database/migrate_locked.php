@@ -132,6 +132,21 @@ function databaseState(PDO $pdo): array
                     ." WHERE slug IN ('tea-post-cafe', 'jm-salon')"
                 )->fetchColumn() < 2;
         }
+        if (! $seedNeeded && filter_var(getenv('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN) && $tables['tenants']) {
+            // Pharmacy sample data: a pharmacy tenant with no
+            // prescriptions/batches yet needs one seed pass
+            // (PharmacySampleSeeder is idempotent after that).
+            $hasRx = $pdo->query(
+                "SELECT to_regclass('public.prescriptions') IS NOT NULL"
+            )->fetchColumn();
+            if ($hasRx) {
+                $seedNeeded = (int) $pdo->query(
+                    "SELECT count(*) FROM tenants t WHERE t.business_type = 'pharmacy'"
+                    ." AND NOT EXISTS (SELECT 1 FROM prescriptions p WHERE p.tenant_id = t.id)"
+                    ." AND NOT EXISTS (SELECT 1 FROM product_batches b WHERE b.tenant_id = t.id)"
+                )->fetchColumn() > 0;
+            }
+        }
         if (! $seedNeeded && getenv('SUPER_ADMIN_PASSWORD')) {
             $seedNeeded = ! $tables['users']
                 || (int) $pdo->query(
