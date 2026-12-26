@@ -30,7 +30,7 @@
         <h3 class="section-title">Store QR code</h3>
         <p class="text-sm text-slate-500 mt-1">Print and stick it on your counter / packaging.</p>
         @php $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&data=' . urlencode($storeUrl); @endphp
-        <img src="{{ $qrUrl }}" width="240" height="240" loading="lazy"
+        <img decoding="async" src="{{ $qrUrl }}" width="240" height="240" loading="lazy"
              alt="QR code for {{ $tenant->name }} online store"
              class="mx-auto mt-5 h-60 w-60 rounded-xl border border-slate-200 bg-white p-2">
         <p class="text-xs font-mono text-indigo-700 mt-3 break-all">{{ $storeUrl }}</p>

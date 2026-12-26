@@ -43,4 +43,5 @@
         </div>
     @endforelse
 </div>
+<div class="mt-5">{{ $items->links() }}</div>
 @endsection
