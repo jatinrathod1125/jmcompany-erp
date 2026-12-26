@@ -1,7 +1,7 @@
 <article class="card flex flex-col overflow-hidden transition hover:shadow-md"
          x-show="!search || '{{ strtolower(addslashes($product->name)) }}'.includes(search.toLowerCase())">
     <div class="relative">
-        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"
+        <img loading="lazy" decoding="async" src="{{ $product->image_url }}" alt="{{ $product->name }}"
              class="aspect-[4/3] w-full bg-slate-100 object-cover">
         <span class="absolute left-2.5 top-2.5 grid h-4 w-4 place-items-center rounded-[4px] border-2 bg-white {{ $product->food_type === 'veg' ? 'border-emerald-600' : 'border-rose-600' }}"
               title="{{ $product->food_type === 'veg' ? 'Veg' : 'Non-veg' }}">

@@ -11,13 +11,13 @@
 
     {{-- cover hero --}}
     <header class="relative">
-        <img src="{{ \App\Support\ProductImages::cover($tenant->business_type) }}" alt="{{ $tenant->name }}"
+        <img fetchpriority="high" decoding="async" src="{{ \App\Support\ProductImages::cover($tenant->business_type) }}" alt="{{ $tenant->name }}"
              class="h-56 w-full object-cover sm:h-64">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/10"></div>
         <div class="absolute inset-x-0 bottom-0">
             <div class="mx-auto flex max-w-3xl items-end gap-4 px-4 pb-6 sm:px-6">
                 @if($tenant->logo)
-                    <img src="{{ asset('storage/' . $tenant->logo) }}" alt="{{ $tenant->name }}"
+                    <img loading="lazy" decoding="async" src="{{ $tenant->logo_url }}" alt="{{ $tenant->name }}"
                          class="hidden h-16 w-16 shrink-0 rounded-xl object-cover ring-2 ring-white/60 sm:block">
                 @endif
                 <div class="min-w-0 text-white">
@@ -68,7 +68,7 @@
                 <div class="card mt-3.5 divide-y divide-slate-100 overflow-hidden">
                     @foreach($category->products as $product)
                         <article class="flex gap-4 p-4">
-                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"
+                            <img loading="lazy" decoding="async" src="{{ $product->image_url }}" alt="{{ $product->name }}"
                                  class="h-24 w-24 shrink-0 rounded-xl bg-slate-100 object-cover sm:h-28 sm:w-28">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-start gap-2">
@@ -127,6 +127,13 @@
                     @endforeach
                 </div>
             </section>
+        @endif
+
+        @if($categories->isEmpty() && $combos->isEmpty())
+            <div class="card mt-8 p-10 text-center">
+                <p class="font-semibold text-slate-900">Menu coming soon</p>
+                <p class="mt-1 text-sm text-slate-500">{{ $tenant->name }} has not added any items yet. Please check back shortly.</p>
+            </div>
         @endif
 
         <footer class="pt-10 text-center text-xs text-slate-400">

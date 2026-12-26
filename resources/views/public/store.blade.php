@@ -12,13 +12,13 @@
 
     {{-- cover hero --}}
     <header class="relative">
-        <img src="{{ \App\Support\ProductImages::cover($tenant->business_type) }}" alt="{{ $tenant->name }}"
+        <img fetchpriority="high" decoding="async" src="{{ \App\Support\ProductImages::cover($tenant->business_type) }}" alt="{{ $tenant->name }}"
              class="h-60 w-full object-cover sm:h-72">
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/10"></div>
         <div class="absolute inset-x-0 bottom-0">
             <div class="mx-auto flex max-w-5xl items-end gap-4 px-4 pb-6 sm:px-6">
                 @if($tenant->logo)
-                    <img src="{{ asset('storage/' . $tenant->logo) }}" alt="{{ $tenant->name }}"
+                    <img loading="lazy" decoding="async" src="{{ $tenant->logo_url }}" alt="{{ $tenant->name }}"
                          class="hidden h-16 w-16 shrink-0 rounded-xl object-cover ring-2 ring-white/60 sm:block">
                 @endif
                 <div class="min-w-0 text-white">
@@ -93,6 +93,13 @@
             </section>
         @endforeach
 
+        @if($categories->isEmpty() && $featured->isEmpty())
+            <div class="card mt-9 p-10 text-center">
+                <p class="font-semibold text-slate-900">Menu coming soon</p>
+                <p class="mt-1 text-sm text-slate-500">{{ $tenant->name }} has not added any items yet. Please check back shortly.</p>
+            </div>
+        @endif
+
         <p class="mt-12 text-center text-xs text-slate-400">
             Powered by <span class="font-semibold text-slate-500">JM Company ERP</span> · Prices include all taxes where applicable
         </p>
@@ -110,7 +117,7 @@
                 <div class="divide-y divide-slate-100">
                     <template x-for="item in cart" :key="item.id">
                         <div class="flex items-center gap-3 py-2.5 text-sm">
-                            <img x-show="item.image" :src="item.image" :alt="item.name" loading="lazy"
+                            <img decoding="async" x-show="item.image" :src="item.image" :alt="item.name" loading="lazy"
                                  class="h-10 w-10 shrink-0 rounded-lg bg-slate-100 object-cover">
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate font-semibold text-slate-900" x-text="item.name"></span>
