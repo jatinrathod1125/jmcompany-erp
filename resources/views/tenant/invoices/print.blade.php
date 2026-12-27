@@ -22,7 +22,7 @@
     @if($classic)
         <div class="p-6 sm:p-10 pb-0 flex items-start justify-between gap-4">
             <div>
-                @if($design['show_logo'])<img src="{{ asset('images/logo.webp') }}" class="h-14 w-14 rounded object-cover mb-2">@endif
+                @if($design['show_logo'])<img src="{{ asset('images/logo-mark.png') }}" class="h-14 w-14 rounded object-contain bg-white p-0.5 mb-2">@endif
                 <p class="text-2xl font-bold" style="color:{{ $design['color'] }}">{{ $tenant->name }}</p>
                 @if($design['show_phone'])<p class="text-sm text-slate-500">{{ $tenant->address }}<br>{{ $tenant->city }} · {{ $tenant->phone }}</p>@endif
                 @if($design['show_gst'] && $tenant->gst_number)<p class="text-sm text-slate-500">GSTIN: {{ $tenant->gst_number }}</p>@endif
@@ -34,7 +34,7 @@
         <div class="p-6 pb-0 sm:p-10 sm:pb-0">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    @if($design['show_logo'])<img src="{{ asset('images/logo.webp') }}" class="h-14 w-14 rounded-lg border border-slate-200 object-cover">@endif
+                    @if($design['show_logo'])<img src="{{ asset('images/logo-mark.png') }}" class="h-14 w-14 rounded-lg border border-slate-200 object-contain bg-white p-0.5">@endif
                     <div><p class="text-2xl font-bold text-slate-900">{{ $tenant->name }}</p>
                     @if($design['show_phone'])<p class="text-sm text-slate-500">{{ $tenant->city }} · {{ $tenant->phone }}</p>@endif
                     @if($design['show_gst'] && $tenant->gst_number)<p class="text-sm text-slate-500">GSTIN: {{ $tenant->gst_number }}</p>@endif</div>

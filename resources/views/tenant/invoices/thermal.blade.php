@@ -22,7 +22,7 @@
 
 <div class="receipt">
   <div class="center">
-    @if($design['show_logo'])<img src="{{ asset('images/logo.webp') }}" style="height:48px;width:48px;object-fit:cover;border-radius:8px">@endif
+    @if($design['show_logo'])<img src="{{ asset('images/logo-mark.png') }}" style="height:48px;width:64px;object-fit:contain;background:#fff;border-radius:8px">@endif
     <div class="bold" style="font-size:17px">{{ strtoupper($tenant->name) }}</div>
     @if($design['show_phone'])<div>{{ $tenant->address }} {{ $tenant->city }}</div><div>Ph: {{ $tenant->phone }}</div>@endif
     @if($design['show_gst'] && $tenant->gst_number)<div>GSTIN: {{ $tenant->gst_number }}</div>@endif

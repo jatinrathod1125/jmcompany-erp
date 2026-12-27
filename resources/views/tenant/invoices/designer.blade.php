@@ -60,7 +60,7 @@
             <div class="p-6 sm:p-8 pb-0">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div class="flex items-center gap-3">
-                        <img x-show="show_logo" src="{{ asset('images/logo.webp') }}" class="h-12 w-12 rounded-lg border border-slate-200 object-cover">
+                        <img x-show="show_logo" src="{{ asset('images/logo-mark.png') }}" class="h-12 w-12 rounded-lg border border-slate-200 object-contain bg-white p-0.5">
                         <div><p class="text-xl font-bold text-slate-900">{{ $tenant->name }}</p>
                         <p x-show="show_phone" class="text-sm text-slate-500">{{ $tenant->city }} · {{ $tenant->phone }}</p></div>
                     </div>
@@ -76,7 +76,7 @@
         <div x-show="template === 'classic'" class="card p-6 sm:p-8 border-t-4" :style="`border-color:${color}`">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <img x-show="show_logo" src="{{ asset('images/logo.webp') }}" class="h-12 w-12 rounded object-cover mb-2">
+                    <img x-show="show_logo" src="{{ asset('images/logo-mark.png') }}" class="h-12 w-12 rounded object-contain bg-white p-0.5 mb-2">
                     <p class="text-2xl font-bold" :style="`color:${color}`">{{ $tenant->name }}</p>
                     <p x-show="show_phone" class="text-sm text-slate-500">{{ $tenant->address }}<br>{{ $tenant->city }} · {{ $tenant->phone }}</p>
                     <p x-show="show_gst" class="text-sm text-slate-500">GSTIN: {{ $tenant->gst_number ?? '24XXXXX0000X1Z5' }}</p>
@@ -91,7 +91,7 @@
         {{-- thermal --}}
         <div x-show="template === 'thermal'" class="card mx-auto w-full max-w-[300px] p-5 font-mono text-[13px] leading-relaxed text-slate-800">
             <div class="text-center">
-                <img x-show="show_logo" src="{{ asset('images/logo.webp') }}" class="h-12 w-12 rounded object-cover mx-auto mb-1">
+                <img x-show="show_logo" src="{{ asset('images/logo-mark.png') }}" class="h-12 w-12 rounded object-contain bg-white p-0.5 mx-auto mb-1">
                 <p class="font-bold text-base">{{ strtoupper($tenant->name) }}</p>
                 <p x-show="show_phone">{{ $tenant->city }} · {{ $tenant->phone }}</p>
                 <p x-show="show_gst">GSTIN {{ $tenant->gst_number ?? '24XXXXX0000X1Z5' }}</p>
