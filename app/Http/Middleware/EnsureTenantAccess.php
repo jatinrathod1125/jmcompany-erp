@@ -35,7 +35,7 @@ class EnsureTenantAccess
             abort(403, 'You do not belong to this business.');
         }
 
-        if ($tenant->isSuspended() && ! $user->is_super_admin) {
+        if ($tenant->isSuspended() && ! $user->is_super_admin && ! session('impersonator_id')) {
             return response()->view('errors.suspended', ['tenant' => $tenant], 403);
         }
 
