@@ -275,6 +275,21 @@
             </header>
 
             <main class="mx-auto max-w-[1440px] p-4 sm:p-6">
+                @if(session('impersonator_id'))
+                    <div class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                        <strong>Super admin view:</strong>
+                        <span>You are inside {{ $tenant->name }} as its owner. Actions are audit-logged.</span>
+                        <form method="POST" action="{{ route('admin.stop-impersonate') }}" class="ml-auto">@csrf
+                            <button class="btn-secondary !py-1.5">Exit to Super Admin</button>
+                        </form>
+                    </div>
+                @endif
+                @foreach(\App\Models\Announcement::forTenant($tenant) as $announcement)
+                    <div class="mb-4 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+                        <strong>{{ $announcement->title }}</strong>
+                        <span class="block text-indigo-800/80">{{ $announcement->body }}</span>
+                    </div>
+                @endforeach
                 @yield('content')
             </main>
         </div>
