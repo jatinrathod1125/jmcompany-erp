@@ -44,6 +44,7 @@
                       data-confirm="Switch to {{ $plan->name }} plan? (Demo payment)">
                     @csrf
                     <input type="hidden" name="plan" value="{{ $plan->slug }}">
+                    <input name="coupon_code" maxlength="40" placeholder="Coupon code (optional)" class="input mb-2 uppercase">
                     <button class="btn-primary min-h-[44px] w-full">Switch to {{ $plan->name }}</button>
                 </form>
             @endif
