@@ -73,6 +73,26 @@ class Tenant extends Model
     public function payrolls() { return $this->hasMany(Payroll::class); }
     // phase 5 relations
     public function appNotifications() { return $this->hasMany(AppNotification::class); }
+    // super-admin relations
+    public function subscriptionPayments() { return $this->hasMany(SubscriptionPayment::class)->latest(); }
+    public function supportNotes() { return $this->hasMany(SupportNote::class)->latest(); }
+    public function auditLogs() { return $this->hasMany(AuditLog::class)->latest(); }
+
+    /** plan feature gating: trial counts as Growth (as promised on landing) */
+    public function hasFeature(string $key): bool
+    {
+        if ($this->plan?->hasFeature($key)) return true;
+        if ($this->trial_ends_at?->isFuture()) {
+            return in_array($key, ['ai_import', 'crm', 'inventory', 'whatsapp'], true);
+        }
+        return false;
+    }
+
+    public function trialDaysLeft(): ?int
+    {
+        return $this->trial_ends_at ? (int) ceil(now()->diffInDays($this->trial_ends_at, false)) : null;
+    }
+
     // pharmacy relations
     public function prescriptions() { return $this->hasMany(Prescription::class); }
     public function prescriptionItems() { return $this->hasMany(PrescriptionItem::class); }
