@@ -12,7 +12,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'tenant_id', 'name', 'email', 'password',
-        'role', 'phone', 'is_super_admin', 'status', 'monthly_salary', 'joining_date', 'last_login_at',
+        'role', 'phone', 'is_super_admin', 'status', 'monthly_salary', 'joining_date', 'last_login_at', 'commission_percent',
     ];
 
     protected $hidden = ['password', 'remember_token'];

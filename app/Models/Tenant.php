@@ -93,6 +93,9 @@ class Tenant extends Model
         return $this->trial_ends_at ? (int) ceil(now()->diffInDays($this->trial_ends_at, false)) : null;
     }
 
+    public function appointments(){return $this->hasMany(Appointment::class);}
+    public function salonPackages(){return $this->hasMany(SalonPackage::class);}
+    public function customerMemberships(){return $this->hasMany(CustomerMembership::class);}
     // pharmacy relations
     public function prescriptions() { return $this->hasMany(Prescription::class); }
     public function prescriptionItems() { return $this->hasMany(PrescriptionItem::class); }
