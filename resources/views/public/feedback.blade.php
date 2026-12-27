@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feedback — {{ $tenant->name }}</title>
-<link rel="icon" href="{{ asset('images/logo.webp') }}">
+<link rel="icon" href="{{ asset('images/logo-mark.png') }}">
 @vite(['resources/css/app.css'])
 @include('partials.tenant-theme')
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -10,7 +10,7 @@
 <body class="tenant-themed font-sans bg-slate-50 text-slate-900 min-h-screen grid place-items-center p-4">
 <div class="w-full max-w-md">
     <div class="text-center mb-5">
-        <img src="{{ asset('images/logo.webp') }}" class="h-14 w-14 rounded-xl object-cover mx-auto ring-1 ring-slate-200" alt="">
+        <img src="{{ asset('images/logo-mark.png') }}" class="h-14 w-14 rounded-xl object-contain bg-white p-0.5 mx-auto ring-1 ring-slate-200" alt="">
         <h1 class="page-title !text-2xl mt-3">{{ $tenant->name }}</h1>
         <p class="text-slate-500 text-sm">{{ $tenant->city }} · Tamaro experience kevo rahyo?</p>
     </div>

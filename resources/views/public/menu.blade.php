@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $tenant->name }} — Menu</title>
-    <link rel="icon" href="{{ asset('images/logo.webp') }}">
+    <link rel="icon" href="{{ asset('images/logo-mark.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.tenant-theme')
 </head>
