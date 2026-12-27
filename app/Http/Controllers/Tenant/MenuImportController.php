@@ -12,6 +12,10 @@ class MenuImportController extends Controller
 {
     public function show(Tenant $tenant)
     {
+        if (! $tenant->hasFeature('ai_import')) {
+            return redirect()->route('tenant.subscription', $tenant)
+                ->with('error', 'AI import is a Growth feature. Upgrade to use it.');
+        }
         return view('tenant.menu-import', [
             'tenant' => $tenant,
             'sample' => MenuImportParser::sampleMenu(),
