@@ -6,37 +6,59 @@
 <header class="relative"><img src="{{ \App\Support\ProductImages::cover('salon') }}" class="h-64 w-full object-cover" alt="{{ $tenant->name }}">
 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 to-transparent"></div>
 <div class="absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-4 pb-6 text-white sm:px-6">
-@if($tenant->logo)<img src="{{ $tenant->logo_url }}" class="mb-3 h-14 w-auto rounded-lg bg-white object-contain p-1" alt="">@endif
+
+@if($tenant->logo)<img src="{{ $tenant->logo_url }}" class="mb-3 h-14 w-auto rounded-lg bg-white object-contain p-1" alt="">
+@endif
 <h1 class="text-3xl font-bold">{{ $tenant->name }}</h1><p class="mt-1 text-slate-200">Salon · {{ $tenant->city }} · Open 10 AM–8 PM</p>
 <span class="badge-green mt-3 !bg-emerald-500/20 !text-emerald-100">Book appointment · pay at salon</span></div></header>
 <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-@if(session('success'))<div class="card mb-6 border-emerald-200 bg-emerald-50 p-4 font-medium text-emerald-800">{{ session('success') }}</div>@endif
-@if(session('error'))<div class="card mb-6 border-rose-200 bg-rose-50 p-4 font-medium text-rose-800">{{ session('error') }}</div>@endif
+
+@if(session('success'))<div class="card mb-6 border-emerald-200 bg-emerald-50 p-4 font-medium text-emerald-800">{{ session('success') }}</div>
+@endif
+
+@if(session('error'))<div class="card mb-6 border-rose-200 bg-rose-50 p-4 font-medium text-rose-800">{{ session('error') }}</div>
+@endif
 <div class="grid gap-8 lg:grid-cols-[1fr_380px]">
 <section>
 <h2 class="text-xl font-bold">Services</h2>
+
 @foreach($categories as $category)<h3 class="mt-7 font-bold text-slate-900">{{ $category->name }}</h3>
-<div class="mt-3 grid gap-3 sm:grid-cols-2">@foreach($category->products as $service)
+<div class="mt-3 grid gap-3 sm:grid-cols-2">
+@foreach($category->products as $service)
 <button type="button" x-on:click="choose({{ $service->id }})" class="card flex gap-3 p-3 text-left transition hover:shadow-md" :class="productId==={{ $service->id }}?'ring-2 ring-indigo-600':''">
 <img src="{{ $service->image_url }}" class="h-20 w-20 shrink-0 rounded-lg object-cover" alt="">
 <span class="min-w-0"><b class="block">{{ $service->name }}</b><span class="line-clamp-2 text-[13px] text-slate-500">{{ $service->description }}</span>
 <span class="mt-1 block text-sm"><b>₹{{ number_format($service->price) }}</b> · {{ $service->duration_minutes ?: 60 }} min</span></span></button>
-@endforeach</div>@endforeach
+
+@endforeach</div>
+@endforeach
+
 @if($packages->isNotEmpty())<h2 class="mt-10 text-xl font-bold">Packages & memberships</h2>
-<div class="mt-3 grid gap-3 sm:grid-cols-2">@foreach($packages as $package)<article class="card p-5">
+<div class="mt-3 grid gap-3 sm:grid-cols-2">
+@foreach($packages as $package)<article class="card p-5">
 <b>{{ $package->name }}</b><p class="mt-1 text-sm text-slate-500">{{ $package->description }}</p>
 <p class="mt-3 text-2xl font-bold">₹{{ number_format($package->price) }}</p>
 <p class="text-sm text-slate-500">{{ $package->sessions }} sessions · valid {{ $package->validity_days }} days</p>
-@if($package->services)<p class="mt-2 text-[13px]">{{ implode(' · ',$package->services) }}</p>@endif
+
+@if($package->services)<p class="mt-2 text-[13px]">{{ implode(' · ',$package->services) }}</p>
+@endif
 <a class="btn-secondary mt-4" href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Hello '.$tenant->name.', I want package '.$package->name) }}" target="_blank">Ask on WhatsApp</a>
-</article>@endforeach</div>@endif
+</article>
+@endforeach</div>
+@endif
 </section>
 <aside class="card h-fit p-5 lg:sticky lg:top-5"><h2 class="text-lg font-bold">Book appointment</h2>
 <form method="POST" action="{{ route('public.salon.book',$tenant) }}" class="mt-4 grid gap-3">@csrf
 <label class="text-sm font-medium">Service<select name="product_id" x-model.number="productId" x-on:change="loadSlots()" required class="input mt-1">
-<option value="">Choose service</option>@foreach($categories as $c)@foreach($c->products as $s)<option value="{{ $s->id }}">{{ $s->name }} — ₹{{ number_format($s->price) }} ({{ $s->duration_minutes?:60 }} min)</option>@endforeach@endforeach</select></label>
+<option value="">Choose service</option>
+@foreach($categories as $c)
+@foreach($c->products as $s)<option value="{{ $s->id }}">{{ $s->name }} — ₹{{ number_format($s->price) }} ({{ $s->duration_minutes?:60 }} min)</option>
+@endforeach
+@endforeach</select></label>
 <label class="text-sm font-medium">Stylist<select name="staff_id" x-model.number="staffId" x-on:change="loadSlots()" required class="input mt-1">
-<option value="">Choose stylist</option>@foreach($stylists as $stylist)<option value="{{ $stylist->id }}">{{ $stylist->name }}</option>@endforeach</select></label>
+<option value="">Choose stylist</option>
+@foreach($stylists as $stylist)<option value="{{ $stylist->id }}">{{ $stylist->name }}</option>
+@endforeach</select></label>
 <label class="text-sm font-medium">Date<input type="date" name="date" x-model="date" x-on:change="loadSlots()" min="{{ today()->toDateString() }}" max="{{ today()->addDays(30)->toDateString() }}" required class="input mt-1"></label>
 <div><p class="text-sm font-medium">Available time <span x-show="duration" class="text-slate-400" x-text="'('+duration+' min)'"></span></p>
 <p x-show="loading" class="mt-2 text-sm text-slate-500">Checking slots…</p>
