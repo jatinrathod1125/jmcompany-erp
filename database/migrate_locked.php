@@ -163,6 +163,15 @@ function databaseState(PDO $pdo): array
                 }
             }
         }
+        if (! $seedNeeded && filter_var(getenv('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN) && $tables['tenants']) {
+            $hasSalon = $pdo->query("SELECT to_regclass('public.salon_packages') IS NOT NULL")->fetchColumn();
+            if ($hasSalon) {
+                $seedNeeded = (int) $pdo->query(
+                    "SELECT count(*) FROM tenants t WHERE t.business_type = 'salon'"
+                    ." AND NOT EXISTS (SELECT 1 FROM salon_packages p WHERE p.tenant_id = t.id)"
+                )->fetchColumn() > 0;
+            }
+        }
         if (! $seedNeeded && getenv('SUPER_ADMIN_PASSWORD')) {
             $seedNeeded = ! $tables['users']
                 || (int) $pdo->query(
