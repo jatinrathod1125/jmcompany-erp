@@ -12,6 +12,7 @@ class StorefrontController extends Controller
     public function show(Tenant $tenant)
     {
         abort_if($tenant->isSuspended(), 404);
+        if ($tenant->business_type === 'salon') return app(SalonBookingController::class)->publicStore($tenant);
 
         $categories = $tenant->categories()->where('is_active', true)
             ->with(['products' => fn ($q) => $q->where('is_available', true)
