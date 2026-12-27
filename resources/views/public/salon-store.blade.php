@@ -17,7 +17,7 @@
 <h2 class="text-xl font-bold">Services</h2>
 @foreach($categories as $category)<h3 class="mt-7 font-bold text-slate-900">{{ $category->name }}</h3>
 <div class="mt-3 grid gap-3 sm:grid-cols-2">@foreach($category->products as $service)
-<button type="button" @click="choose({{ $service->id }})" class="card flex gap-3 p-3 text-left transition hover:shadow-md" :class="productId==={{ $service->id }}?'ring-2 ring-indigo-600':''">
+<button type="button" x-on:click="choose({{ $service->id }})" class="card flex gap-3 p-3 text-left transition hover:shadow-md" :class="productId==={{ $service->id }}?'ring-2 ring-indigo-600':''">
 <img src="{{ $service->image_url }}" class="h-20 w-20 shrink-0 rounded-lg object-cover" alt="">
 <span class="min-w-0"><b class="block">{{ $service->name }}</b><span class="line-clamp-2 text-[13px] text-slate-500">{{ $service->description }}</span>
 <span class="mt-1 block text-sm"><b>₹{{ number_format($service->price) }}</b> · {{ $service->duration_minutes ?: 60 }} min</span></span></button>
@@ -33,16 +33,16 @@
 </section>
 <aside class="card h-fit p-5 lg:sticky lg:top-5"><h2 class="text-lg font-bold">Book appointment</h2>
 <form method="POST" action="{{ route('public.salon.book',$tenant) }}" class="mt-4 grid gap-3">@csrf
-<label class="text-sm font-medium">Service<select name="product_id" x-model.number="productId" @change="loadSlots()" required class="input mt-1">
+<label class="text-sm font-medium">Service<select name="product_id" x-model.number="productId" x-on:change="loadSlots()" required class="input mt-1">
 <option value="">Choose service</option>@foreach($categories as $c)@foreach($c->products as $s)<option value="{{ $s->id }}">{{ $s->name }} — ₹{{ number_format($s->price) }} ({{ $s->duration_minutes?:60 }} min)</option>@endforeach@endforeach</select></label>
-<label class="text-sm font-medium">Stylist<select name="staff_id" x-model.number="staffId" @change="loadSlots()" required class="input mt-1">
+<label class="text-sm font-medium">Stylist<select name="staff_id" x-model.number="staffId" x-on:change="loadSlots()" required class="input mt-1">
 <option value="">Choose stylist</option>@foreach($stylists as $stylist)<option value="{{ $stylist->id }}">{{ $stylist->name }}</option>@endforeach</select></label>
-<label class="text-sm font-medium">Date<input type="date" name="date" x-model="date" @change="loadSlots()" min="{{ today()->toDateString() }}" max="{{ today()->addDays(30)->toDateString() }}" required class="input mt-1"></label>
+<label class="text-sm font-medium">Date<input type="date" name="date" x-model="date" x-on:change="loadSlots()" min="{{ today()->toDateString() }}" max="{{ today()->addDays(30)->toDateString() }}" required class="input mt-1"></label>
 <div><p class="text-sm font-medium">Available time <span x-show="duration" class="text-slate-400" x-text="'('+duration+' min)'"></span></p>
 <p x-show="loading" class="mt-2 text-sm text-slate-500">Checking slots…</p>
 <p x-show="!loading && productId && staffId && date && slots.length===0" class="mt-2 text-sm text-rose-600">No slots available. Try another stylist/date.</p>
 <div class="mt-2 flex flex-wrap gap-2"><template x-for="slot in slots" :key="slot.value">
-<button type="button" @click="time=slot.value" class="rounded-lg px-3 py-2 text-sm font-semibold ring-1 ring-slate-300" :class="time===slot.value?'bg-indigo-600 text-white ring-indigo-600':'bg-white'" x-text="slot.label"></button></template></div>
+<button type="button" x-on:click="time=slot.value" class="rounded-lg px-3 py-2 text-sm font-semibold ring-1 ring-slate-300" :class="time===slot.value?'bg-indigo-600 text-white ring-indigo-600':'bg-white'" x-text="slot.label"></button></template></div>
 <input type="hidden" name="time" :value="time"></div>
 <input name="customer_name" required placeholder="Your name" class="input" value="{{ old('customer_name') }}">
 <input name="phone" required placeholder="Mobile number" class="input" value="{{ old('phone') }}">
@@ -53,5 +53,5 @@
 <script>function booking(){return{productId:'',staffId:'',date:'{{ today()->toDateString() }}',time:'',slots:[],duration:0,loading:false,
 choose(id){this.productId=id;this.loadSlots();window.scrollTo({top:0,behavior:'smooth'})},
 async loadSlots(){this.time='';this.slots=[];if(!this.productId||!this.staffId||!this.date)return;this.loading=true;
-try{let r=await fetch(`{{ route('public.salon.slots',$tenant) }}?product_id=${this.productId}&staff_id=${this.staffId}&date=${this.date}`);let d=await r.json();this.slots=d.slots||[];this.duration=d.duration||0}catch(e){}this.loading=false}}}</script>
+try{let r=await fetch('{{ route('public.salon.slots',$tenant) }}?product_id='+this.productId+'&staff_id='+this.staffId+'&date='+this.date);let d=await r.json();this.slots=d.slots||[];this.duration=d.duration||0}catch(e){}this.loading=false}}}</script>
 </body></html>
