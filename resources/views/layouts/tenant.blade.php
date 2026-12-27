@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — {{ $tenant->name }} | JM Company</title>
-    <link rel="icon" href="{{ $tenant->logo_url ?: asset('images/logo.webp') }}">
+    <link rel="icon" href="{{ $tenant->logo_url ?: asset('images/logo-mark.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.tenant-theme')
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -40,7 +40,7 @@
             'Staff' => 'users', 'Reports' => 'chart', 'Extra' => 'sparkles',
             // business-type renames from Modules::groupsFor()
             'Services & Products' => 'cube', 'Products' => 'cube', 'Pharmacy' => 'medical',
-            'POS & Appointments' => 'calendar', 'POS & Sales' => 'cart',
+            'POS & Appointments' => 'calendar', 'Salon' => 'calendar', 'POS & Sales' => 'cart',
         ];
         $routeIcons = [
             'landing' => 'store', 'login' => 'users', 'tenant.dashboard' => 'home',
@@ -72,7 +72,7 @@
             'tenant.reports.export' => 'document', 'tenant.analytics' => 'chart',
             'tenant.notifications' => 'bell', 'tenant.activity-log' => 'clock',
             'tenant.backup' => 'document', 'tenant.storefront' => 'store',
-            'tenant.prescriptions.index' => 'document', 'tenant.batches.index' => 'medical',
+            'tenant.prescriptions.index' => 'document', 'tenant.batches.index' => 'medical', 'tenant.appointments.index' => 'calendar',
         ];
         // detail / create screens highlight their parent module
         $routeAliases = [
@@ -112,7 +112,7 @@
             <div class="flex h-full flex-col">
                 {{-- logo --}}
                 <a href="{{ $homeUrl }}" class="flex items-center gap-2.5 px-4 pt-4">
-                    <img src="{{ asset('images/logo.webp') }}" alt="JM Company" class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200">
+                    <img src="{{ asset('images/logo-mark.png') }}" alt="JM Company" class="h-8 w-8 rounded-lg object-contain bg-white p-0.5 ring-1 ring-slate-200">
                     <span class="text-[15px] font-bold tracking-tight">JM Company</span>
                     <span class="badge-indigo ml-auto">ERP</span>
                 </a>

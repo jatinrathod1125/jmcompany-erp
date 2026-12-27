@@ -5,7 +5,7 @@
            :class="sidebar && 'translate-x-0'" x-cloak>
         <div class="flex h-full flex-col">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 pt-4">
-                <img src="{{ asset('images/logo.webp') }}" alt="JM Company" class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200">
+                <img src="{{ asset('images/logo-mark.png') }}" alt="JM Company" class="h-8 w-8 rounded-lg object-contain bg-white p-0.5 ring-1 ring-slate-200">
                 <span class="text-[15px] font-bold tracking-tight">JM Company</span>
                 <span class="badge-amber ml-auto">Super Admin</span>
             </a>

@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('meta_description', 'JM Company — smart business ERP for bakery, cafe, restaurant, salon, kirana and pharmacy. Billing, inventory, CRM, GST invoices and reports in one dashboard.')">
     <title>@yield('title', 'JM Company') — Smart Business ERP</title>
-    <link rel="icon" href="{{ asset('images/logo.webp') }}">
+    <link rel="icon" href="{{ asset('images/logo-mark.png') }}">
     <link rel="preconnect" href="https://images.unsplash.com">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
