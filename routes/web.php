@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LeadController;
 use App\Http\Controllers\Tenant\AddonController;
 use App\Http\Controllers\Tenant\BatchController;
 use App\Http\Controllers\Tenant\CategoryController;
@@ -38,6 +39,8 @@ use Illuminate\Support\Facades\Route;
 
 // ---- Module 1: landing page ----
 Route::get('/', LandingController::class)->name('landing');
+Route::post('/demo-request', [LeadController::class, 'store'])
+    ->middleware('throttle:10,1')->name('demo.request');
 
 // ---- Module 2: auth ----
 Route::middleware('guest')->group(function () {
@@ -63,9 +66,34 @@ Route::get('/dashboard', fn () => redirect(auth()->user()->homeUrl()))
 // ---- Module 7: super admin ----
 Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::post('/tenants/{tenant}/toggle', [AdminController::class, 'toggleStatus'])
-        ->name('tenants.toggle');
+    Route::get('/tenants', [AdminController::class, 'tenants'])->name('tenants');
+    Route::get('/tenants/{tenant}', [AdminController::class, 'tenantShow'])->name('tenants.show');
+    Route::post('/tenants/{tenant}/toggle', [AdminController::class, 'toggleStatus'])->name('tenants.toggle');
+    Route::post('/tenants/{tenant}/note', [AdminController::class, 'tenantNote'])->name('tenants.note');
+    Route::post('/tenants/{tenant}/plan', [AdminController::class, 'tenantPlan'])->name('tenants.plan');
+    Route::post('/tenants/{tenant}/impersonate', [AdminController::class, 'impersonate'])->name('tenants.impersonate');
+    Route::get('/billing', [AdminController::class, 'billing'])->name('billing');
+    Route::post('/billing', [AdminController::class, 'billingRecord'])->name('billing.record');
+    Route::post('/billing/{payment}/refund', [AdminController::class, 'billingRefund'])->name('billing.refund');
+    Route::get('/billing/{payment}/invoice', [AdminController::class, 'billingInvoice'])->name('billing.invoice');
+    Route::get('/plans', [AdminController::class, 'plans'])->name('plans');
+    Route::put('/plans/{plan}', [AdminController::class, 'planUpdate'])->name('plans.update');
+    Route::get('/announcements', [AdminController::class, 'announcements'])->name('announcements');
+    Route::post('/announcements', [AdminController::class, 'announcementStore'])->name('announcements.store');
+    Route::post('/announcements/{announcement}/toggle', [AdminController::class, 'announcementToggle'])->name('announcements.toggle');
+    Route::get('/audit', [AdminController::class, 'audit'])->name('audit');
+    Route::get('/system', [AdminController::class, 'system'])->name('system');
+    Route::put('/settings', [AdminController::class, 'settingsUpdate'])->name('settings.update');
+    Route::get('/leads', [AdminController::class, 'leads'])->name('leads');
+    Route::post('/leads/{lead}/status', [AdminController::class, 'leadStatus'])->name('leads.status');
+    Route::get('/coupons', [AdminController::class, 'coupons'])->name('coupons');
+    Route::post('/coupons', [AdminController::class, 'couponStore'])->name('coupons.store');
+    Route::post('/coupons/{coupon}/toggle', [AdminController::class, 'couponToggle'])->name('coupons.toggle');
 });
+// exit impersonation: current user is the tenant owner, so this
+// cannot live inside the superadmin group
+Route::post('/admin/stop-impersonate', [AdminController::class, 'stopImpersonate'])
+    ->middleware('auth')->name('admin.stop-impersonate');
 
 // ---- Module 3: tenant workspace, URL like /sweet-bakery/dashboard ----
 // tenant middleware resolves slug + checks the user belongs to it.
