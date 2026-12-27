@@ -152,6 +152,17 @@ function databaseState(PDO $pdo): array
                 )->fetchColumn() > 0;
             }
         }
+        if (! $seedNeeded && filter_var(getenv('SEED_DEMO'), FILTER_VALIDATE_BOOLEAN)) {
+            // Super-admin samples (billing/leads/announcement/coupon):
+            // one seed pass while any of them is still empty.
+            foreach (['subscription_payments', 'leads', 'announcements', 'platform_coupons'] as $t) {
+                $exists = $pdo->query("SELECT to_regclass('public.{$t}') IS NOT NULL")->fetchColumn();
+                if ($exists && (int) $pdo->query("SELECT count(*) FROM {$t}")->fetchColumn() === 0) {
+                    $seedNeeded = true;
+                    break;
+                }
+            }
+        }
         if (! $seedNeeded && getenv('SUPER_ADMIN_PASSWORD')) {
             $seedNeeded = ! $tables['users']
                 || (int) $pdo->query(
