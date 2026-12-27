@@ -30,6 +30,7 @@ use App\Http\Controllers\Tenant\QrMenuController;
 use App\Http\Controllers\Tenant\RecipeController;
 use App\Http\Controllers\Tenant\TableController;
 use App\Http\Controllers\Tenant\VariantController;
+use App\Http\Controllers\Tenant\SalonBookingController;
 use App\Http\Controllers\Tenant\SettingsController;
 use App\Http\Controllers\Tenant\SetupController;
 use App\Http\Controllers\Tenant\StaffController;
@@ -276,6 +277,18 @@ Route::middleware(['auth', 'tenant'])->prefix('{tenant}')->name('tenant.')->grou
         Route::get('/batches', [BatchController::class, 'index'])->name('batches.index');
     });
 
+    // Salon booking: appointments calendar, packages, memberships, commission
+    Route::middleware('permission:salon.view')->group(function () {
+        Route::get('/appointments', [SalonBookingController::class,'index'])->name('appointments.index');
+    });
+    Route::middleware('permission:salon.manage')->group(function () {
+        Route::post('/appointments/{appointment}/status',[SalonBookingController::class,'status'])->name('appointments.status');
+        Route::post('/salon/packages',[SalonBookingController::class,'storePackage'])->name('salon.packages.store');
+        Route::post('/salon/packages/{package}/toggle',[SalonBookingController::class,'togglePackage'])->name('salon.packages.toggle');
+        Route::post('/salon/memberships',[SalonBookingController::class,'storeMembership'])->name('salon.memberships.store');
+        Route::post('/salon/commission/{user}',[SalonBookingController::class,'commission'])->name('salon.commission');
+    });
+
     // ---- Phase 4: Staff / HR (49-54) ----
     Route::middleware('permission:hr.view')->group(function () {
         Route::get('/hr/staff', [HrController::class, 'staff'])->name('hr.staff');
@@ -347,6 +360,8 @@ Route::post('/{tenant}/feedback', [CrmController::class, 'storePublicFeedback'])
 
 // ---- Module 65: public storefront, order on WhatsApp, no login ----
 Route::get('/{tenant}/store', [StorefrontController::class, 'show'])->name('public.store');
+Route::get('/{tenant}/book/slots',[SalonBookingController::class,'slots'])->name('public.salon.slots');
+Route::post('/{tenant}/book',[SalonBookingController::class,'book'])->middleware('throttle:10,1')->name('public.salon.book');
 
 // ---- Tenant root: /{slug} (e.g. /jm-pharmacy) ----
 // People share/remember the short URL, so it must not 404: the tenant's
