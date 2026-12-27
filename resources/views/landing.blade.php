@@ -28,13 +28,14 @@
 <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur" x-data="{ open: false }">
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-            <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" alt="JM Company" class="h-9 w-9 rounded-lg object-cover">
+            <img loading="lazy" decoding="async" src="{{ asset('images/logo-mark.png') }}" alt="JM" class="h-9 w-12 rounded-lg object-contain bg-white p-0.5 lg:hidden">
+            <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" alt="JM Company" class="hidden h-12 w-20 rounded-lg object-contain bg-white lg:block">
             <span class="text-[17px] font-bold tracking-tight text-slate-900">JM Company</span>
             <span class="badge-slate badge hidden xl:inline-flex">Smart Business ERP</span>
         </a>
 
         <nav class="ml-8 hidden items-center gap-1 text-sm font-medium text-slate-600 lg:flex">
-            @foreach([['#features', 'Features'], ['#modules', $moduleTotal . ' Modules'], ['#demo', 'Live Demo'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']] as [$href, $label])
+            @foreach([['#features', 'Features'], ['#modules', $moduleTotal . ' Modules'], ['#demo', 'Live Demo'], ['#trust', 'Trust'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']] as [$href, $label])
                 <a href="{{ $href }}" class="rounded-md px-3 py-2 transition hover:bg-slate-100 hover:text-slate-900">{{ $label }}</a>
             @endforeach
         </nav>
@@ -58,7 +59,7 @@
 
     <nav x-show="open" x-cloak @click="open = false"
          class="space-y-1 border-t border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 lg:hidden">
-        @foreach([['#features', 'Features'], ['#modules', $moduleTotal . ' Modules'], ['#demo', 'Live Demo'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']] as [$href, $label])
+        @foreach([['#features', 'Features'], ['#modules', $moduleTotal . ' Modules'], ['#demo', 'Live Demo'], ['#trust', 'Trust'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']] as [$href, $label])
             <a href="{{ $href }}" class="block rounded-md px-3 py-2 hover:bg-slate-100">{{ $label }}</a>
         @endforeach
         @guest
@@ -108,14 +109,14 @@
                 @endforeach
             </ul>
 
-            <div class="mt-9 flex items-center gap-3 border-t border-slate-100 pt-6">
+            <div class="mt-9 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
                 <span class="flex -space-x-2">
                     @foreach(['bakery', 'cafe', 'restaurant', 'salon'] as $type)
                         <img loading="lazy" decoding="async" src="{{ \App\Support\ProductImages::cover($type) }}" alt=""
                              class="h-9 w-9 rounded-full object-cover ring-2 ring-white">
                     @endforeach
                 </span>
-                <p class="text-[13.5px] leading-snug text-slate-500">
+                <p class="min-w-0 flex-1 break-words text-[13.5px] leading-snug text-slate-500">
                     <span class="font-semibold text-slate-900">Demo workspace live:</span>
                     Tea Post Cafe at <span class="font-mono text-indigo-600">/tea-post-cafe</span><br>
                     Login <span class="font-medium text-slate-700">cafe@jmcompany.in</span>
@@ -143,7 +144,7 @@
                     {{-- mini sidebar --}}
                     <div class="space-y-1 border-r border-slate-200 bg-white p-2.5 sm:p-3">
                         <div class="mb-2 flex items-center gap-2 px-1.5">
-                            <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" alt="" class="h-6 w-6 rounded-md object-cover">
+                            <img loading="lazy" decoding="async" src="{{ asset('images/logo-mark.png') }}" alt="" class="h-6 w-6 rounded-md object-contain bg-white p-0.5">
                             <span class="hidden text-[13px] font-bold text-slate-900 sm:block">Tea Post Cafe</span>
                         </div>
                         @foreach([['home', 'Dashboard', true], ['cart', 'Billing POS', false], ['cube', 'Products', false], ['receipt', 'Invoices', false], ['users', 'Customers', false], ['chart', 'Reports', false], ['cog', 'Settings', false]] as [$icon, $label, $active])
@@ -196,7 +197,7 @@
             </div>
 
             {{-- floating KPI cards --}}
-            <div class="card absolute -bottom-5 left-3 flex items-center gap-3 !rounded-xl px-4 py-3 shadow-lift sm:-left-5">
+            <div class="card relative mt-4 flex max-w-full items-center gap-3 !rounded-xl px-4 py-3 shadow-lift sm:absolute sm:-bottom-5 sm:left-3 sm:mt-0 lg:-left-5">
                 <span class="grid h-9 w-9 place-items-center rounded-lg bg-indigo-50 text-indigo-600">
                     @include('partials.icon', ['name' => 'wallet', 'class' => 'h-5 w-5'])
                 </span>
@@ -466,9 +467,9 @@
             </p>
         </div>
 
-        <div class="mx-auto mt-10 grid max-w-3xl gap-5 sm:grid-cols-2">
+        <div class="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2">
             @forelse($demoTenants as $tenant)
-                <article class="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
+                <article class="card group min-w-0 overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
                     <div class="relative">
                         <img loading="lazy" decoding="async" src="{{ \App\Support\ProductImages::cover($tenant->business_type) }}"
                              alt="{{ $tenant->name }}" loading="lazy" class="h-36 w-full object-cover">
@@ -482,7 +483,7 @@
                             @include('partials.icon', ['name' => 'store', 'class' => 'h-4 w-4 text-slate-400'])
                             {{ $tenant->business_type }} · {{ $tenant->city ?? 'India' }}
                         </p>
-                        <p class="mt-3 inline-flex rounded-md bg-slate-50 px-2 py-1 font-mono text-[12.5px] font-medium text-indigo-600 ring-1 ring-inset ring-slate-200">
+                        <p class="mt-3 inline-flex max-w-full break-all rounded-md bg-slate-50 px-2 py-1 font-mono text-[12.5px] font-medium text-indigo-600 ring-1 ring-inset ring-slate-200">
                             /{{ $tenant->slug }}
                         </p>
                     </div>
@@ -501,6 +502,39 @@
             <p class="mt-3 text-[13px] text-slate-400">No signup needed · Tea Post Cafe: cafe@jmcompany.in / password · JM Salon: salon@jmcompany.in / password</p>
         </form>
     </div>
+</section>
+
+
+{{-- ===== trust: honest demo quotes, support, hardware, integrations ===== --}}
+<section id="trust" class="scroll-mt-20 border-t border-slate-200 bg-slate-50">
+ <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
+  <div class="mx-auto max-w-2xl text-center">
+   <p class="text-[12.5px] font-semibold uppercase tracking-wider text-indigo-600">Trust & support</p>
+   <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">What working with JM Company looks like</h2>
+   <p class="mt-3 text-[15.5px] text-slate-500">Demo businesses below are sample workspaces, labelled honestly — try them live instead of taking our word for it.</p>
+  </div>
+  <div class="mt-10 grid gap-5 md:grid-cols-3">
+   @foreach([
+    ['Tea Post Cafe','Demo cafe workspace · Morbi','Counter billing, tables and day-close in one screen. The demo shows a full day of bills, stock and reports.'],
+    ['JM Salon','Demo salon workspace · Morbi','Services, stylist appointments, packages and memberships — customers book a slot, staff see the day calendar.'],
+    ['JM Pharmacy','Demo pharmacy workspace · Morbi','Products, batches and expiry alerts with GST billing, so near-expiry stock is visible before it becomes a loss.'],
+   ] as [$name,$meta,$quote])
+   <article class="card min-w-0 p-6"><span class="badge-amber badge">Demo / sample</span>
+    <p class="mt-4 leading-relaxed text-slate-600">“{{ $quote }}”</p>
+    <p class="mt-4 font-bold text-slate-900">{{ $name }}</p><p class="text-sm text-slate-500">{{ $meta }}</p></article>
+   @endforeach
+  </div>
+  <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+   @foreach([
+    ['Support hours & SLA','Mon–Sat, 9 AM–8 PM IST on WhatsApp and email. Growth: reply within 1 business day. Pro: priority support, same business day.'],
+    ['Hardware compatibility','Works in any modern browser on phone, tablet or computer. 80mm thermal printers, A4 GST invoice printing, barcode scanners and cash drawers via standard print flow.'],
+    ['Onboarding & migration','Free setup help: import menu/products from photo, PDF or Excel, bring customers and opening stock, train counter staff on a demo call.'],
+    ['Integrations','WhatsApp order/booking links, QR menu and storefront, UPI/cash/card recording, CSV/Excel export for Tally/CA, Gemini AI menu import. Aggregator and payment-gateway integrations are on the roadmap, not claimed live.'],
+   ] as [$title,$text])
+   <article class="card min-w-0 p-5"><h3 class="font-bold text-slate-900">{{ $title }}</h3><p class="mt-2 text-sm leading-relaxed text-slate-500">{{ $text }}</p></article>
+   @endforeach
+  </div>
+ </div>
 </section>
 
 {{-- ===== pricing ===== --}}
@@ -551,9 +585,13 @@
             @endforeach
         </div>
 
-        <p class="mt-8 text-center text-[13.5px] text-slate-500">
-            Prices in INR, billed monthly. Change or cancel your plan anytime from Settings.
-        </p>
+        <div class="mx-auto mt-8 max-w-5xl rounded-2xl bg-white p-5 text-sm leading-relaxed text-slate-600 ring-1 ring-slate-200">
+            <b class="text-slate-900">Pricing clarity:</b> price is per business workspace per month, not per bill.
+            Free includes 2 users and 100 products for 1 outlet. Growth includes 10 users and 1,000 products.
+            Pro includes 50 users, 10,000 products and multi-outlet support. No card for trial; after 14 days you may stay
+            on Free and your data remains. Setup help, menu/product import and staff training demo are included;
+            custom migration from another software is quoted before work starts. Change or cancel anytime from Settings.
+        </div>
     </div>
 </section>
 
@@ -684,7 +722,8 @@
         <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
             <div>
                 <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-                    <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" class="h-9 w-9 rounded-lg object-cover" alt="JM Company">
+                    <img loading="lazy" decoding="async" src="{{ asset('images/logo-mark.png') }}" class="h-9 w-12 rounded-lg object-contain bg-white p-0.5 lg:hidden" alt="JM">
+                    <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" class="hidden h-14 w-24 rounded-lg object-contain bg-white lg:block" alt="JM Company">
                     <span class="text-[17px] font-bold tracking-tight text-white">JM Company</span>
                 </a>
                 <p class="mt-4 max-w-xs text-sm leading-relaxed">
@@ -700,7 +739,7 @@
             <nav aria-label="Product">
                 <h3 class="text-[13px] font-semibold uppercase tracking-wider text-slate-200">Product</h3>
                 <ul class="mt-4 space-y-2.5 text-sm">
-                    @foreach([['#features', 'Features'], ['#modules', $moduleTotal . ' Modules'], ['#demo', 'Live Demo'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']] as [$href, $label])
+                    @foreach([['#features', 'Features'], ['#modules', $moduleTotal . ' Modules'], ['#demo', 'Live Demo'], ['#trust', 'Trust'], ['#pricing', 'Pricing'], ['#faq', 'FAQ']] as [$href, $label])
                         <li><a href="{{ $href }}" class="transition hover:text-white">{{ $label }}</a></li>
                     @endforeach
                 </ul>
