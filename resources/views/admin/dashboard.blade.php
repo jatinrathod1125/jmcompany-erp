@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 @section('title', 'Super Admin')
-@section('content')
+@section('heading', 'Overview')
+@section('admin-content')
 @php
     $planBadge = [
         'free' => 'badge-slate',
@@ -8,44 +9,7 @@
         'pro' => 'badge-amber',
     ];
 @endphp
-<div class="min-h-screen bg-slate-50">
-    {{-- header --}}
-    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
-            <a href="{{ route('landing') }}" class="flex min-w-0 items-center gap-2.5">
-                <img loading="lazy" decoding="async" src="{{ asset('images/logo.webp') }}" class="h-9 w-9 rounded-lg object-cover" alt="JM Company">
-                <span class="min-w-0">
-                    <span class="block truncate text-[15px] font-bold leading-tight tracking-tight text-slate-900">JM Company Super Admin</span>
-                    <span class="block text-[12px] leading-tight text-slate-500">Platform control center</span>
-                </span>
-            </a>
-
-            <nav class="ml-4 hidden items-center gap-1 text-sm font-medium text-slate-600 md:flex">
-                @foreach([['#overview', 'Overview'], ['#tenants', 'Tenants'], ['#plans', 'Plans'], ['#activity', 'Activity']] as [$href, $label])
-                    <a href="{{ $href }}" class="rounded-md px-3 py-1.5 transition hover:bg-slate-100 hover:text-slate-900">{{ $label }}</a>
-                @endforeach
-            </nav>
-
-            <div class="ml-auto flex items-center gap-2 sm:gap-3">
-                <a href="{{ route('landing') }}" target="_blank" class="btn-secondary hidden !py-1.5 sm:inline-flex">
-                    @include('partials.icon', ['name' => 'store', 'class' => 'h-4 w-4 text-slate-400'])
-                    View Site
-                </a>
-                <span class="hidden items-center gap-2 lg:flex">
-                    <span class="grid h-8 w-8 place-items-center rounded-full bg-indigo-600 text-[12px] font-bold text-white">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </span>
-                    <span class="text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</span>
-                </span>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="btn-secondary !py-1.5">Logout</button>
-                </form>
-            </div>
-        </div>
-    </header>
-
-    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8" id="overview">
+<div id="overview">
         {{-- page header + quick actions --}}
         <div class="card flex flex-wrap items-center gap-4 p-5 sm:p-6">
             <div class="min-w-0 flex-1">
@@ -199,8 +163,12 @@
                                     </span>
                                 </td>
                                 <td class="td whitespace-nowrap text-right">
-                                    <a href="{{ route('tenant.dashboard', $tenant) }}"
-                                       class="mr-3 font-semibold text-indigo-600 hover:text-indigo-800">Open</a>
+                                    <a href="{{ route('admin.tenants.show', $tenant) }}"
+                                       class="mr-3 font-semibold text-indigo-600 hover:text-indigo-800">Detail</a>
+                                    <form method="POST" class="mr-3 inline" action="{{ route('admin.tenants.impersonate', $tenant) }}"
+                                          data-confirm="Enter {{ $tenant->name }} as owner?">
+                                        @csrf<button class="font-semibold text-slate-600 hover:text-slate-900">Enter</button>
+                                    </form>
                                     <form method="POST" class="inline"
                                           data-confirm="{{ $tenant->isSuspended() ? 'Activate' : 'Suspend' }} {{ $tenant->name }}?"
                                           action="{{ route('admin.tenants.toggle', $tenant) }}">
@@ -304,7 +272,6 @@
         <p class="mt-8 text-center text-[12px] text-slate-400">
             JM Company Super Admin · {{ $totalTenants }} tenants · ₹{{ number_format($monthlyRevenue) }} MRR
         </p>
-    </main>
 </div>
 @endsection
 
