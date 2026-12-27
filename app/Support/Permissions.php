@@ -82,6 +82,10 @@ class Permissions
                 'pharmacy.view' => 'View prescriptions, batches & expiry alerts',
                 'pharmacy.manage' => 'Add prescriptions, update status, manage batches',
             ],
+            'Salon' => [
+                'salon.view' => 'View salon appointments, packages & memberships',
+                'salon.manage' => 'Manage appointments, packages, memberships & commission',
+            ],
             'Staff / HR' => [
                 'hr.view' => 'View staff list, attendance, shifts, performance',
                 'hr.manage' => 'Mark attendance, shifts, salary, advances',
@@ -140,6 +144,7 @@ class Permissions
                 // dispenses and records batches (manager gets both
                 // via the full catalogue, kitchen gets neither)
                 'pharmacy.view', 'pharmacy.manage',
+                'salon.view', 'salon.manage',
                 'notifications.view',
             ],
             'kitchen' => [
@@ -215,6 +220,7 @@ class Permissions
             'tenant.prescriptions.create' => 'pharmacy.manage',
             'tenant.prescriptions.show' => 'pharmacy.view',
             'tenant.batches.index' => 'pharmacy.view',
+            'tenant.appointments.index' => 'salon.view',
             'tenant.wastage' => 'inventory.manage',
             'tenant.transfers' => 'inventory.manage',
             'tenant.barcode' => 'inventory.manage',

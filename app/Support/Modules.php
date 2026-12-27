@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Single list of all 67 JM Company modules, grouped for the sidebar.
+ * Single list of all 68 JM Company modules, grouped for the sidebar.
  * 'route' set = module is built and clickable, null = coming soon badge.
  * Phase 1 built 1-8, Phase 2 built 9-24, Phase 3 built 25-40, Phase 4 built 41-54, Phase 5 built 55-65. ALL 65 LIVE
  * Modules 66-67 (Prescriptions, Expiry / Batch) are pharmacy-only:
@@ -27,7 +27,7 @@ class Modules
         // is versioned by content edits only via TTL, so bump
         // the suffix if a deploy must invalidate immediately.
         return \Illuminate\Support\Facades\Cache::remember(
-            'jm.modules.groups.v2', now()->addDay(), fn () => self::catalog());
+            'jm.modules.groups.v3', now()->addDay(), fn () => self::catalog());
     }
 
     /**
@@ -62,9 +62,8 @@ class Modules
             'pharmacy' => [11, 12, 13, 14, 16, 18, 19, 20, 21, 23],
         ][$type];
 
-        if ($type !== 'pharmacy') {
-            $hidden = array_merge($hidden, [66, 67]);
-        }
+        if ($type !== 'pharmacy') $hidden = array_merge($hidden, [66, 67]);
+        if ($type !== 'salon') $hidden[] = 68;
 
         $groupRenames = [
             'salon' => [
@@ -158,6 +157,9 @@ class Modules
             'Pharmacy' => [
                 ['no' => 66, 'name' => 'Prescriptions',     'route' => 'tenant.prescriptions.index', 'tenant' => true],
                 ['no' => 67, 'name' => 'Expiry / Batch',    'route' => 'tenant.batches.index', 'tenant' => true],
+            ],
+            'Salon' => [
+                ['no' => 68, 'name' => 'Appointments & Packages', 'route' => 'tenant.appointments.index', 'tenant' => true],
             ],
             'POS & Orders' => [
                 ['no' => 17, 'name' => 'Billing Counter',   'route' => 'tenant.pos', 'tenant' => true],
