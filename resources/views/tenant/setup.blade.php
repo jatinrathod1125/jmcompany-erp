@@ -4,7 +4,7 @@
 <div class="min-h-screen bg-slate-50 py-8 px-4 sm:py-10">
     <div class="max-w-3xl mx-auto">
         <div class="flex items-center gap-3">
-            <img src="{{ asset('images/logo.webp') }}" class="h-12 w-12 rounded-xl border border-slate-200 object-cover" alt="">
+            <img src="{{ asset('images/logo-mark.png') }}" class="h-12 w-12 rounded-xl border border-slate-200 object-contain bg-white p-0.5" alt="">
             <div>
                 <h1 class="page-title">Set up {{ $tenant->name }}</h1>
                 <p class="text-sm text-slate-500">Your URL: <span class="font-mono text-indigo-600">/{{ $tenant->slug }}</span> · 3 quick steps</p>
