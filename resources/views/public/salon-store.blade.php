@@ -17,7 +17,7 @@
 <h2 class="text-xl font-bold">Services</h2>
 @foreach($categories as $category)<h3 class="mt-7 font-bold text-slate-900">{{ $category->name }}</h3>
 <div class="mt-3 grid gap-3 sm:grid-cols-2">@foreach($category->products as $service)
-<button type="button" @click="choose({{ $service->id }}, @js($service->name))" class="card flex gap-3 p-3 text-left transition hover:shadow-md" :class="productId==={{ $service->id }}?'ring-2 ring-indigo-600':''">
+<button type="button" @click="choose({{ $service->id }})" class="card flex gap-3 p-3 text-left transition hover:shadow-md" :class="productId==={{ $service->id }}?'ring-2 ring-indigo-600':''">
 <img src="{{ $service->image_url }}" class="h-20 w-20 shrink-0 rounded-lg object-cover" alt="">
 <span class="min-w-0"><b class="block">{{ $service->name }}</b><span class="line-clamp-2 text-[13px] text-slate-500">{{ $service->description }}</span>
 <span class="mt-1 block text-sm"><b>₹{{ number_format($service->price) }}</b> · {{ $service->duration_minutes ?: 60 }} min</span></span></button>
