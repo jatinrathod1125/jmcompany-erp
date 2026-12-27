@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\MaintenanceMode;
 use App\Http\Middleware\EnsureTenantAccess;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureTenantRole;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
+        $middleware->web(append: [MaintenanceMode::class]);
         // our own small middleware, registered with short names for routes
         $middleware->alias([
             'tenant' => EnsureTenantAccess::class,
