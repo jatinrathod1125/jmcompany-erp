@@ -57,5 +57,6 @@ class DatabaseSeeder extends Seeder
         // seeds prescriptions + batches only for a pharmacy tenant
         // that has no pharmacy data yet (idempotent).
         (new PharmacySampleSeeder)->run();
+        (new SuperAdminSampleSeeder)->run();
     }
 }
