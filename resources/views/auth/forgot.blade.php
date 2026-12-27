@@ -9,7 +9,7 @@
         <div class="absolute inset-0 bg-slate-950/55"></div>
         <div class="relative flex h-full flex-col justify-between p-10 xl:p-12 text-white">
             <a href="{{ route('landing') }}" class="flex items-center gap-3 w-fit">
-                <img src="{{ asset('images/logo.webp') }}" class="h-10 w-10 rounded-lg object-cover ring-1 ring-white/30" alt="JM Company">
+                <img src="{{ asset('images/logo-mark.png') }}" class="h-10 w-10 rounded-lg object-contain bg-white p-0.5 ring-1 ring-white/30" alt="JM Company">
                 <span class="text-[17px] font-bold tracking-tight">JM Company</span>
                 <span class="badge bg-white/10 text-slate-200 ring-white/20">Smart Business ERP</span>
             </a>
@@ -27,7 +27,7 @@
     <main class="flex items-center justify-center px-5 py-10 sm:px-10">
         <div class="w-full max-w-[400px]">
             <a href="{{ route('landing') }}" class="mb-8 flex items-center gap-2.5 lg:hidden">
-                <img src="{{ asset('images/logo.webp') }}" class="h-10 w-10 rounded-lg object-cover" alt="JM Company">
+                <img src="{{ asset('images/logo-mark.png') }}" class="h-10 w-10 rounded-lg object-contain bg-white p-0.5" alt="JM Company">
                 <span class="text-[17px] font-bold tracking-tight text-slate-900">JM Company</span>
             </a>
 
