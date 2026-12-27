@@ -58,5 +58,6 @@ class DatabaseSeeder extends Seeder
         // that has no pharmacy data yet (idempotent).
         (new PharmacySampleSeeder)->run();
         (new SuperAdminSampleSeeder)->run();
+        (new SalonSampleSeeder)->run();
     }
 }
