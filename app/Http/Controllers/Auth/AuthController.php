@@ -91,6 +91,7 @@ class AuthController extends Controller
 
         RateLimiter::clear($key);
         $request->session()->regenerate();
+        $request->user()->forceFill(['last_login_at' => now()])->saveQuietly();
 
         return redirect($request->user()->homeUrl());
     }
