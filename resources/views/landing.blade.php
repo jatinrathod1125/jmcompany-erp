@@ -646,6 +646,38 @@
     </div>
 </section>
 
+
+{{-- ===== demo request / lead form ===== --}}
+<section id="demo-request" class="scroll-mt-20 border-t border-slate-200 bg-slate-50">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-20">
+        <div>
+            <p class="text-[12.5px] font-semibold uppercase tracking-wider text-indigo-600">Free demo</p>
+            <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Book a free demo call</h2>
+            <p class="mt-3 max-w-md text-[15px] leading-relaxed text-slate-500">
+                Tell us about your shop and we will call you, show the billing screen live,
+                and set up your workspace with your own menu or price list.
+            </p>
+        </div>
+        <form method="POST" action="{{ route('demo.request') }}" class="card grid gap-3 p-6 sm:grid-cols-2">
+            @csrf
+            <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
+            <input name="name" required maxlength="80" placeholder="Your name *" class="input">
+            <input name="phone" required maxlength="20" placeholder="Mobile number *" class="input">
+            <input name="business_name" maxlength="120" placeholder="Business name" class="input">
+            <input name="email" type="email" maxlength="120" placeholder="Email (optional)" class="input">
+            <select name="business_type" class="input">
+                <option value="">Business type</option>
+                @foreach(['bakery','cafe','restaurant','salon','kirana','pharmacy','other'] as $t)
+                    <option value="{{ $t }}">{{ ucfirst($t) }}</option>
+                @endforeach
+            </select>
+            <input name="city" maxlength="80" placeholder="City" class="input">
+            <textarea name="message" rows="3" maxlength="1000" placeholder="What do you need? (optional)" class="input sm:col-span-2"></textarea>
+            <button class="btn-primary sm:col-span-2">Request Free Demo</button>
+        </form>
+    </div>
+</section>
+
 {{-- ===== footer ===== --}}
 <footer class="bg-slate-950 text-slate-400">
     <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6">
